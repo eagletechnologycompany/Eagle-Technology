@@ -134,9 +134,9 @@ export function validateAndSavePrivateFile(
 export function readPrivateFile(storageKey: string): Buffer | null {
   const safeKey = path.basename(storageKey);
   if (safeKey !== storageKey) return null;
-  const fullPath = path.join(getPrivateStorageDir(), safeKey);
-  if (!fs.existsSync(fullPath)) return null;
-  return fs.readFileSync(fullPath);
+  const fullPath = path.join(/*turbopackIgnore: true*/ getPrivateStorageDir(), safeKey);
+  if (!fs.existsSync(/*turbopackIgnore: true*/ fullPath)) return null;
+  return fs.readFileSync(/*turbopackIgnore: true*/ fullPath);
 }
 
 export function canUserAccessDocument(

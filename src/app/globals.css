@@ -113,6 +113,61 @@ h1, h2, h3, h4, .font-display {
 .stagger > *:nth-child(5) { animation-delay: 400ms; }
 .stagger > *:nth-child(6) { animation-delay: 500ms; }
 
+/* Radar & Computational Keyframes */
+@keyframes radar-sweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes scanline-sweep {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(1000%);
+  }
+}
+
+@keyframes vector-pulse {
+  0% {
+    stroke-dashoffset: 40;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-radar-sweep {
+  animation: radar-sweep 8s linear infinite;
+}
+
+.animate-scanline {
+  animation: scanline-sweep 4s linear infinite;
+}
+
+.animate-vector-pulse {
+  stroke-dasharray: 6 12;
+  animation: vector-pulse 1.8s linear infinite;
+}
+
+/* ============================================
+   Accessibility: Prefers Reduced Motion
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* ============================================
    Component Utilities
    ============================================ */
