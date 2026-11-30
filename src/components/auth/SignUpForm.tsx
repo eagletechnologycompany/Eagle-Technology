@@ -9,12 +9,12 @@ import {
   Building2,
   User,
   Mail,
-  Sparkles,
-  ArrowRight,
   ShieldCheck,
   Eye,
   EyeOff,
   Check,
+  X,
+  ArrowRight,
 } from "lucide-react";
 
 export function SignUpForm() {
@@ -55,18 +55,11 @@ export function SignUpForm() {
   }
 
   const strength = getPasswordStrength(password);
+  const hasMinLength = password.length >= 8;
+  const hasMixedCase = /[A-Z]/.test(password) && /[a-z]/.test(password);
+  const hasNumberOrSymbol = /[0-9]/.test(password) || /[^A-Za-z0-9]/.test(password);
   const passwordsMatch = confirmPassword.length > 0 && password === confirmPassword;
   const passwordsMismatch = confirmPassword.length > 0 && password !== confirmPassword;
-
-  function handleQuickDemoFill() {
-    setFullName("Sample Reviewer");
-    setOrganization("Sample Organization");
-    setEmail(`partner.${Date.now().toString().slice(-4)}@hornhorizon.et`);
-    setPassword("EagleCustomer!2026");
-    setConfirmPassword("EagleCustomer!2026");
-    setUseCase("Commercial Client");
-    setAgreedTerms(true);
-  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -98,6 +91,7 @@ export function SignUpForm() {
           organization,
           email,
           password,
+          confirmPassword,
           useCase,
         }),
       });
@@ -244,7 +238,7 @@ export function SignUpForm() {
               Password
             </label>
             <div className="relative">
-              <Lock className="absolute top-3 left-3 h-4 w-4 text-[var(--color-muted-brown)]" />
+              <Lock className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--color-muted-brown)]" aria-hidden="true" />
               <input
                 id="password"
                 type={showPassword ? "text" : "password"}
@@ -253,31 +247,47 @@ export function SignUpForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 8 characters"
-                className="w-full rounded-lg border border-[var(--color-soft-sand)] bg-[var(--color-warm-off-white)] py-2.5 pr-10 pl-9 text-sm text-[var(--color-deep-brown)] focus:border-[var(--color-brown-gold)] focus:bg-white focus:outline-none"
+                className="min-h-11 w-full rounded-lg border border-[var(--color-soft-sand)] bg-[var(--color-warm-off-white)] py-2.5 pr-11 pl-9 text-sm text-[var(--color-deep-brown)] focus:border-[var(--color-brown-gold)] focus:bg-white focus:outline-none"
               />
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute top-2.5 right-3 text-[var(--color-muted-brown)] hover:text-[var(--color-dark-brown)]"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-pressed={showPassword}
                 aria-label={showPassword ? "Hide password" : "Show password"}
+                title={showPassword ? "Hide password" : "Show password"}
+                className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-[var(--color-muted-brown)] transition-colors hover:text-[var(--color-dark-brown)] focus-visible:outline-2 focus-visible:outline-[var(--color-brown-gold)]"
               >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
               </button>
             </div>
 
-            {/* Password Strength Indicator */}
+            {/* Password Strength Indicator & Checklist */}
             {password && (
-              <div className="mt-2 space-y-1">
-                <div className="flex h-1.5 w-full gap-1 overflow-hidden rounded-full bg-stone-100">
+              <div className="mt-2.5 space-y-2 rounded-lg border border-[var(--color-soft-sand)]/70 bg-[var(--color-warm-off-white)]/70 p-2.5">
+                <div className="flex h-1.5 w-full gap-1 overflow-hidden rounded-full bg-stone-200">
                   <div
                     className={`h-full transition-all duration-300 ${strength.color}`}
                     style={{ width: `${(strength.score / 4) * 100}%` }}
                   />
                 </div>
-                <div className="flex items-center justify-between text-[10px] text-[var(--color-muted-brown)]">
-                  <span>Strength: {strength.label}</span>
-                  <span>Min 8 characters</span>
+                <div className="flex items-center justify-between text-[11px] font-medium text-[var(--color-muted-brown)]">
+                  <span>Strength: <strong className="text-[var(--color-dark-brown)]">{strength.label}</strong></span>
+                  <span>{strength.score}/4</span>
                 </div>
+                <ul className="grid grid-cols-1 gap-1 text-[11px] sm:grid-cols-3">
+                  <li className={`flex items-center gap-1 ${hasMinLength ? "text-emerald-700 font-medium" : "text-[var(--color-muted-brown)]"}`}>
+                    {hasMinLength ? <Check className="h-3 w-3 shrink-0" aria-hidden="true" /> : <X className="h-3 w-3 shrink-0 opacity-50" aria-hidden="true" />}
+                    <span>8+ characters</span>
+                  </li>
+                  <li className={`flex items-center gap-1 ${hasMixedCase ? "text-emerald-700 font-medium" : "text-[var(--color-muted-brown)]"}`}>
+                    {hasMixedCase ? <Check className="h-3 w-3 shrink-0" aria-hidden="true" /> : <X className="h-3 w-3 shrink-0 opacity-50" aria-hidden="true" />}
+                    <span>Upper &amp; lower</span>
+                  </li>
+                  <li className={`flex items-center gap-1 ${hasNumberOrSymbol ? "text-emerald-700 font-medium" : "text-[var(--color-muted-brown)]"}`}>
+                    {hasNumberOrSymbol ? <Check className="h-3 w-3 shrink-0" aria-hidden="true" /> : <X className="h-3 w-3 shrink-0 opacity-50" aria-hidden="true" />}
+                    <span>Number / symbol</span>
+                  </li>
+                </ul>
               </div>
             )}
           </div>
@@ -291,7 +301,7 @@ export function SignUpForm() {
               Confirm Password
             </label>
             <div className="relative">
-              <Lock className="absolute top-3 left-3 h-4 w-4 text-[var(--color-muted-brown)]" />
+              <Lock className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--color-muted-brown)]" aria-hidden="true" />
               <input
                 id="confirmPassword"
                 type={showConfirmPassword ? "text" : "password"}
@@ -300,7 +310,8 @@ export function SignUpForm() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Re-enter your password"
-                className={`w-full rounded-lg border py-2.5 pr-10 pl-9 text-sm text-[var(--color-deep-brown)] focus:bg-white focus:outline-none ${
+                aria-invalid={passwordsMismatch}
+                className={`min-h-11 w-full rounded-lg border py-2.5 pr-11 pl-9 text-sm text-[var(--color-deep-brown)] focus:bg-white focus:outline-none ${
                   passwordsMismatch
                     ? "border-red-400 bg-red-50/50 focus:border-red-500"
                     : passwordsMatch
@@ -310,24 +321,27 @@ export function SignUpForm() {
               />
               <button
                 type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute top-2.5 right-3 text-[var(--color-muted-brown)] hover:text-[var(--color-dark-brown)]"
+                onClick={() => setShowConfirmPassword((prev) => !prev)}
+                aria-pressed={showConfirmPassword}
                 aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                title={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-[var(--color-muted-brown)] transition-colors hover:text-[var(--color-dark-brown)] focus-visible:outline-2 focus-visible:outline-[var(--color-brown-gold)]"
               >
-                {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                {showConfirmPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
               </button>
             </div>
 
             {/* Match Indicator */}
             {confirmPassword.length > 0 && (
-              <div className="mt-1 flex items-center gap-1.5 text-[11px]">
+              <div aria-live="polite" className="mt-1.5 flex items-center gap-1.5 text-[11px]">
                 {passwordsMatch ? (
-                  <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
-                    <Check className="h-3.5 w-3.5" />
+                  <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
                     Passwords match
                   </span>
                 ) : (
-                  <span className="text-red-600 font-medium">
+                  <span className="inline-flex items-center gap-1 font-medium text-red-600">
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
                     Passwords do not match
                   </span>
                 )}
@@ -361,7 +375,7 @@ export function SignUpForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--color-brown-gold)] px-4 py-3 text-sm font-semibold text-white shadow-md transition-all hover:bg-[var(--accent-hover)] disabled:opacity-60"
+            className="min-h-11 w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--color-brown-gold)] px-4 py-3 text-sm font-semibold text-white shadow-md transition-all hover:bg-[var(--accent-hover)] disabled:opacity-60"
           >
             {loading ? (
               "Creating Customer Account..."
@@ -379,16 +393,6 @@ export function SignUpForm() {
           <Link href="/login" className="font-semibold text-[var(--color-brown-gold)] hover:underline">
             Sign In to Platform
           </Link>
-          <div className="mt-3">
-            <button
-              type="button"
-              onClick={handleQuickDemoFill}
-              className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--color-muted-brown)] hover:text-[var(--color-brown-gold)] transition-colors"
-            >
-              <Sparkles className="h-3 w-3 text-[var(--color-brown-gold)]" />
-              Demo Pre-fill (Sample Partner)
-            </button>
-          </div>
         </div>
       </div>
     </div>

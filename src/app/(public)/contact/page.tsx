@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default async function ContactPage({
   searchParams,
 }: {
-  searchParams: Promise<{ service?: string }>;
+  searchParams: Promise<{ service?: string; tier?: string; milestones?: string; sandbox?: string }>;
 }) {
   const params = await searchParams;
 
@@ -106,7 +106,12 @@ export default async function ContactPage({
 
           {/* Inquiry Form */}
           <div className="lg:col-span-8">
-            <ContactForm initialService={params.service} />
+            <ContactForm
+              initialService={params.service}
+              initialTier={params.tier}
+              initialMilestones={params.milestones}
+              initialSandbox={params.sandbox}
+            />
           </div>
         </div>
       </section>

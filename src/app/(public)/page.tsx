@@ -328,13 +328,15 @@ export default function HomePage() {
                 Sign in to review active sprint deliverables, submit change inquiries, or test API sandbox keys.
               </p>
             </div>
-            <Button href="/login" variant="secondary" size="md">
-              Sign In to Platform
-            </Button>
-            <Button href="/signup" size="md" className="gap-1.5">
-              Create Customer Account
-              <ArrowRight className="h-4 w-4" />
-            </Button>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Button href="/login" variant="secondary" size="md">
+                Sign In to Platform
+              </Button>
+              <Button href="/signup" size="md" className="gap-1.5">
+                Create Customer Account
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         </div>
       </section>

@@ -13,17 +13,88 @@ import {
 
 interface ContactFormProps {
   initialService?: string;
+  initialTier?: string;
+  initialMilestones?: string;
+  initialSandbox?: string;
 }
 
-export function ContactForm({ initialService }: ContactFormProps) {
+const TIER_LABELS: Record<string, string> = {
+  mvp: "Foundation & MVP",
+  growth: "Growth & Multi-Tenant",
+  enterprise: "Enterprise & Ecosystem",
+};
+
+function buildEstimatedScope(
+  initialService?: string,
+  initialTier?: string,
+  initialMilestones?: string,
+  initialSandbox?: string
+): { subject: string; description: string; prefilled: boolean } {
+  const tierLabel = initialTier ? TIER_LABELS[initialTier.toLowerCase()] : undefined;
+  const milestonesNum = initialMilestones ? Number(initialMilestones) : NaN;
+  const hasEstimate = Boolean(tierLabel) || (Number.isFinite(milestonesNum) && milestonesNum > 0);
+  if (!hasEstimate) {
+    return { subject: "", description: "", prefilled: false };
+  }
+
+  const serviceCode = resolveInitialService(initialService);
+  const serviceLabel =
+    SERVICE_OPTIONS.find((opt) => opt.value === serviceCode)?.label ?? "Project Inquiry";
+
+  const parts: string[] = [serviceLabel];
+  if (tierLabel) parts.push(tierLabel);
+  if (Number.isFinite(milestonesNum) && milestonesNum > 0) {
+    parts.push(`${milestonesNum} Milestones`);
+  }
+
+  const sandboxLine =
+    initialSandbox === "1"
+      ? "Developer Sandbox & API Integration: Requested"
+      : initialSandbox === "0"
+        ? "Developer Sandbox & API Integration: Not required initially"
+        : null;
+
+  const descriptionLines = [
+    `Estimated Scope Configuration:`,
+    `- Capability Pillar: ${serviceLabel}`,
+    tierLabel ? `- Scope Tier: ${tierLabel}` : null,
+    Number.isFinite(milestonesNum) && milestonesNum > 0
+      ? `- Estimated Review Milestones: ${milestonesNum} Structured Phases`
+      : null,
+    sandboxLine ? `- ${sandboxLine}` : null,
+    "",
+    "Additional context & project goals:",
+  ].filter((line): line is string => line !== null);
+
+  return {
+    subject: `Scope Inquiry: ${parts.join(" · ")}`,
+    description: descriptionLines.join("\n"),
+    prefilled: true,
+  };
+}
+
+export function ContactForm({
+  initialService,
+  initialTier,
+  initialMilestones,
+  initialSandbox,
+}: ContactFormProps) {
+  const initialEstimate = buildEstimatedScope(
+    initialService,
+    initialTier,
+    initialMilestones,
+    initialSandbox
+  );
+
   const [formData, setFormData] = useState<ContactPayload>({
     fullName: "",
     organization: "",
     email: "",
-    subject: "",
+    subject: initialEstimate.subject,
     service: resolveInitialService(initialService),
-    description: "",
+    description: initialEstimate.description,
   });
+  const [websiteHoneypot, setWebsiteHoneypot] = useState("");
 
   const [errors, setErrors] = useState<ContactErrors>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
@@ -61,7 +132,10 @@ export function ContactForm({ initialService }: ContactFormProps) {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(result.sanitized),
+        body: JSON.stringify({
+          ...result.sanitized,
+          website: websiteHoneypot,
+        }),
       });
       const data = await response.json();
 
@@ -108,6 +182,26 @@ export function ContactForm({ initialService }: ContactFormProps) {
           Tell us about the problem you want to solve. Our founding team reviews every
           inquiry carefully before proposing scope or next steps.
         </p>
+        {initialEstimate.prefilled && (
+          <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-[var(--color-brown-gold)]/40 bg-[var(--color-pale-gold)]/70 px-3 py-1 text-xs font-semibold text-[var(--color-dark-brown)]">
+            <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-brown-gold)]" aria-hidden="true" />
+            Pre-filled from Project Scope Estimator
+          </div>
+        )}
+      </div>
+
+      {/* Anti-bot honeypot field (hidden from real users) */}
+      <div className="hidden" aria-hidden="true">
+        <label htmlFor="website">Website</label>
+        <input
+          id="website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={websiteHoneypot}
+          onChange={(e) => setWebsiteHoneypot(e.target.value)}
+        />
       </div>
 
       {status === "success" && (

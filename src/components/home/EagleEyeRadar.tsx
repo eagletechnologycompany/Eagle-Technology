@@ -58,11 +58,13 @@ export function EagleEyeRadar() {
 
         {/* Ring 3 - Inner precision rotation */}
         <div
-          className="absolute h-40 w-40 rounded-full border border-dashed border-[var(--color-brown-gold)]/35 transition-transform duration-300 ease-out animate-[spin_60s_linear_infinite]"
+          className="absolute h-40 w-40 transition-transform duration-300 ease-out"
           style={{
             transform: `translate(${mousePos.x * 1.2}px, ${mousePos.y * 1.2}px)`,
           }}
-        />
+        >
+          <div className="h-full w-full rounded-full border border-dashed border-[var(--color-brown-gold)]/35 animate-[spin_60s_linear_infinite]" />
+        </div>
 
         {/* Crosshair Vectors */}
         <div className="absolute h-72 w-px bg-gradient-to-b from-transparent via-[var(--color-brown-gold)]/20 to-transparent" />

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ArrowRight } from "lucide-react";
@@ -10,6 +10,15 @@ import { PRIMARY_NAV, SITE_CONFIG } from "@/data/site";
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setMobileOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
 
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--color-soft-sand)] bg-white/95 backdrop-blur-md">
@@ -47,7 +56,7 @@ export function Header() {
                 key={link.href}
                 href={link.href}
                 aria-current={isActive ? "page" : undefined}
-                className={`relative py-1 text-sm font-medium transition-colors ${
+                className={`relative whitespace-nowrap py-1 text-sm font-medium transition-colors ${
                   isActive
                     ? "text-[var(--color-dark-brown)] font-semibold"
                     : "text-[var(--color-muted-brown)] hover:text-[var(--color-dark-brown)]"

@@ -24,11 +24,12 @@ export async function POST(request: Request) {
     );
   }
 
-  const { fullName, organization, email, password, useCase } = body as {
+  const { fullName, organization, email, password, confirmPassword, useCase } = body as {
     fullName?: unknown;
     organization?: unknown;
     email?: unknown;
     password?: unknown;
+    confirmPassword?: unknown;
     useCase?: unknown;
   };
 
@@ -40,6 +41,13 @@ export async function POST(request: Request) {
   ) {
     return NextResponse.json(
       { ok: false, error: "Full name, organization, email, and password are required." },
+      { status: 400 }
+    );
+  }
+
+  if (confirmPassword !== undefined && password !== confirmPassword) {
+    return NextResponse.json(
+      { ok: false, error: "Passwords do not match. Please verify your password confirmation." },
       { status: 400 }
     );
   }

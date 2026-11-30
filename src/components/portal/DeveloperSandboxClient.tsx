@@ -26,7 +26,9 @@ export function DeveloperSandboxClient({
   const [keys, setKeys] = useState<SandboxKey[]>(initialKeys);
   const [newlyCreatedKey, setNewlyCreatedKey] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState(false);
+  const [copiedSnippet, setCopiedSnippet] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"curl" | "typescript" | "python">("typescript");
 
   // Webhook Tester state
@@ -41,6 +43,7 @@ export function DeveloperSandboxClient({
 
   async function handleCreateKey() {
     setCreating(true);
+    setErrorMessage(null);
     try {
       const res = await fetch("/api/portal/developer/keys", {
         method: "POST",
@@ -60,9 +63,11 @@ export function DeveloperSandboxClient({
           },
           ...keys,
         ]);
+      } else {
+        setErrorMessage(data.error || "Failed to generate sandbox key.");
       }
     } catch {
-      alert("Failed to generate sandbox key.");
+      setErrorMessage("Failed to generate sandbox key. Please check your connection.");
     } finally {
       setCreating(false);
     }
@@ -146,6 +151,21 @@ for item in pending:
 
   return (
     <div className="space-y-8">
+      {errorMessage && (
+        <div
+          role="alert"
+          className="flex items-center justify-between rounded-xl border border-red-300 bg-red-50 p-4 text-xs font-semibold text-red-900"
+        >
+          <span>{errorMessage}</span>
+          <button
+            type="button"
+            onClick={() => setErrorMessage(null)}
+            className="text-red-700 hover:text-red-900"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
       {/* Overview Banner */}
       <div className="rounded-2xl border border-[var(--color-soft-sand)] bg-white p-6 sm:p-8 shadow-xs">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -331,8 +351,21 @@ for item in pending:
           </div>
         </div>
 
-        <div className="rounded-xl border border-[var(--color-soft-sand)] bg-[var(--color-deep-brown)] p-4 text-white">
-          <pre className="overflow-x-auto text-xs font-mono leading-relaxed text-[var(--color-soft-sand)]">
+        <div className="relative rounded-xl border border-[var(--color-soft-sand)] bg-[var(--color-deep-brown)] p-4 text-white">
+          <button
+            type="button"
+            onClick={() => {
+              navigator.clipboard.writeText(codeSnippets[activeTab]);
+              setCopiedSnippet(true);
+              setTimeout(() => setCopiedSnippet(false), 2000);
+            }}
+            className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-md border border-[var(--color-muted-brown)]/40 bg-black/40 px-2.5 py-1 text-[11px] font-semibold text-[var(--color-soft-sand)] hover:bg-black/60"
+            aria-label="Copy code snippet"
+          >
+            {copiedSnippet ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+            {copiedSnippet ? "Copied" : "Copy"}
+          </button>
+          <pre className="overflow-x-auto pr-20 text-xs font-mono leading-relaxed text-[var(--color-soft-sand)]">
             {codeSnippets[activeTab]}
           </pre>
         </div>

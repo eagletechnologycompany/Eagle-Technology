@@ -10,7 +10,7 @@
 [![Turbopack](https://img.shields.io/badge/Turbopack-Ready-blueviolet?style=flat-square)](https://turbo.build/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4.3.3-38B2AC?style=flat-square&logo=tailwind-css)](https://tailwindcss.com/)
 [![SQLite WAL](https://img.shields.io/badge/SQLite-WAL_Mode-003B57?style=flat-square&logo=sqlite)](https://sqlite.org/)
-[![Vitest](https://img.shields.io/badge/Tests-24%2F24_Passing-emerald?style=flat-square&logo=vitest)](https://vitest.dev/)
+[![Vitest](https://img.shields.io/badge/Tests-26%2F26_Passing-emerald?style=flat-square&logo=vitest)](https://vitest.dev/)
 [![WCAG 2.1 AA](https://img.shields.io/badge/Accessibility-WCAG_2.1_AA-success?style=flat-square)](https://www.w3.org/WAI/WCAG21/quickref/)
 [![Security](https://img.shields.io/badge/Security-Zero_Leakage_RBAC-darkred?style=flat-square)](docs/OPERATIONS_SECURITY.md)
 
@@ -115,31 +115,19 @@ The founding team structure is modeled directly after the founding company bluep
 
 ---
 
-## 4. Authentication, Roles & Operator Passwords Guide
+## 4. Authentication, Roles & Secure Provisioning Guide
 
-### Development Environment Bootstrap Accounts
+### Environment-Driven Bootstrap Configuration
 
-When the application starts with an uninitialized or empty SQLite database (`data/eagle-ops.db`), `src/server/db/seed.ts` automatically provisions the 5 official founding roles and a sample client account for local development and testing.
+When the application starts with an uninitialized or empty SQLite database (`data/eagle-ops.db`), `src/server/db/seed.ts` provisions the 5 official founding roles (`ceo`, `frontend`, `backend`, `design`, `ai_automation`) and a `client` role schema.
 
-```text
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                 LOCAL DEVELOPMENT BOOTSTRAP CREDENTIALS                     │
-├───────────────┬─────────────────┬───────────────────┬───────────────────────┤
-│ ROLE          │ USERNAME        │ DEFAULT PASSWORD  │ OVERRIDE ENV VARIABLE │
-├───────────────┼─────────────────┼───────────────────┼───────────────────────┤
-│ Founder & CEO │ ceo             │ EagleFounders!2026│ EAGLE_BOOTSTRAP_CEO_..│
-│ Frontend Dev  │ frontend        │ EagleFounders!2026│ EAGLE_BOOTSTRAP_FR..  │
-│ Backend Dev   │ backend         │ EagleFounders!2026│ EAGLE_BOOTSTRAP_BA..  │
-│ Designer      │ design          │ EagleFounders!2026│ EAGLE_BOOTSTRAP_DE..  │
-│ AI Specialist │ ai-automation   │ EagleFounders!2026│ EAGLE_BOOTSTRAP_AI..  │
-│ Client Demo   │ client          │ EagleClient!2026  │ EAGLE_BOOTSTRAP_CL..  │
-└───────────────┴─────────────────┴───────────────────┴───────────────────────┘
-```
-
-> **IMPORTANT SECURITY NOTE FOR PRODUCTION:**
-> - The fallback passwords (`EagleFounders!2026` / `EagleClient!2026`) are strictly for **local development and automated testing**.
-> - In production environments, set `EAGLE_FOUNDER_BOOTSTRAP_PASSWORD` and `EAGLE_BOOTSTRAP_CLIENT_PASSWORD` to cryptographically random strings in `.env.local` before initial startup, or use the **Settings → Change Password** screen immediately after initial sign-in.
-> - Founder passwords must be at least 8 characters (12+ recommended with uppercase, lowercase, numbers, and symbols).
+> **STRICT SECURITY & CONFIDENTIALITY DIRECTIVE:**
+> - **Zero Credential Leakage:** Internal founder passwords, CEO credentials, and administrative tokens are **never** hardcoded in public pages, client JavaScript bundles, or documentation.
+> - **Environment Variable Overrides:** Set strong, unique bootstrap passwords in `.env.local` before first startup:
+>   - `EAGLE_FOUNDER_BOOTSTRAP_PASSWORD` — Shared initial bootstrap password for founding roles (or override individually with `EAGLE_BOOTSTRAP_CEO_PASSWORD`, `EAGLE_BOOTSTRAP_FRONTEND_PASSWORD`, `EAGLE_BOOTSTRAP_BACKEND_PASSWORD`, `EAGLE_BOOTSTRAP_DESIGN_PASSWORD`, `EAGLE_BOOTSTRAP_AI_AUTOMATION_PASSWORD`).
+>   - `EAGLE_BOOTSTRAP_CLIENT_PASSWORD` — Initial bootstrap password for the seeded client workspace account.
+> - **Password Rotation:** Founding team members should rotate their initial password immediately after first sign-in via **Dashboard → Settings → Change Password**.
+> - **Password Policy:** All passwords must be at least 8 characters (12+ recommended with uppercase, lowercase, numbers, and symbols).
 
 ### Production Staff Provisioning (Cryptographic Single-Use Invitations)
 
@@ -323,6 +311,7 @@ All 6 test suites execute cleanly and verify critical security boundaries:
 ├── CONTRIBUTING.md                    # Git workflow, branch conventions & PR guidelines
 ├── CODE_OF_CONDUCT.md                 # Contributor code of conduct
 ├── SECURITY.md                        # Vulnerability disclosure policy
+├── work.md                            # Page-by-page team presentation & operations guide
 ├── package.json                       # Dependencies & scripts
 └── tsconfig.json                      # Strict TypeScript compiler configuration
 ```
@@ -335,7 +324,7 @@ Before moving from pre-launch foundation to production deployment:
 
 - [x] Run `npm run typecheck` — exits with 0 errors.
 - [x] Run `npm run lint` — exits with 0 warnings/errors.
-- [x] Run `npm run test` — all 6 test suites (24 tests) pass cleanly.
+- [x] Run `npm run test` — all 6 test suites (26 tests) pass cleanly.
 - [x] Run `npm run build` — all 51 static & dynamic routes compile cleanly.
 - [x] Verify live server on `http://localhost:3000` (HTTP 200 on all routes).
 - [x] Verify password confirmation field & show/hide visibility eye toggles.

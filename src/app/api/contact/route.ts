@@ -19,6 +19,19 @@ export async function POST(request: Request) {
     );
   }
 
+  // Anti-bot honeypot check
+  const rawBody = body as Record<string, unknown>;
+  if (typeof rawBody.website === "string" && rawBody.website.trim().length > 0) {
+    return NextResponse.json(
+      {
+        ok: true,
+        mode: "filtered",
+        message: "Thank you. Your inquiry has been received.",
+      },
+      { status: 200 }
+    );
+  }
+
   const { valid, errors, sanitized } = validateContactPayload(
     body as Record<string, string>
   );

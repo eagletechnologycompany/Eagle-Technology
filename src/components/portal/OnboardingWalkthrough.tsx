@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
   Sparkles,
@@ -32,12 +32,21 @@ export function OnboardingWalkthrough({
   const hasOnboardingParam = searchParams.get("onboarding") === "true";
   const isOpen = (hasOnboardingParam && !dismissed) || manualOpen;
 
-  function handleClose() {
+  const handleClose = useCallback(() => {
     setDismissed(true);
     setManualOpen(false);
     // Remove query param cleanly
     router.replace("/portal");
-  }
+  }, [router]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") handleClose();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, handleClose]);
 
   const steps = [
     {
@@ -92,9 +101,13 @@ export function OnboardingWalkthrough({
         <div
           role="dialog"
           aria-modal="true"
+          onClick={handleClose}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-fade-in"
         >
-          <div className="relative w-full max-w-xl rounded-2xl border border-[var(--color-soft-sand)] bg-white p-6 shadow-2xl md:p-8">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-xl rounded-2xl border border-[var(--color-soft-sand)] bg-white p-6 shadow-2xl md:p-8"
+          >
             {/* Close Button */}
             <button
               type="button"

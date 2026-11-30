@@ -77,7 +77,7 @@ export function ProjectEstimator() {
 
   const totalMilestones = Math.round(selectedService.baseMilestones * selectedScope.multiplier);
 
-  const contactUrl = `/contact?service=${selectedService.id}&tier=${selectedScope.id}&milestones=${totalMilestones}`;
+  const contactUrl = `/contact?service=${selectedService.id}&tier=${selectedScope.id}&milestones=${totalMilestones}&sandbox=${includeSandbox ? "1" : "0"}`;
 
   return (
     <div className="rounded-3xl border border-[var(--color-soft-sand)] bg-white p-6 shadow-xl md:p-10">
@@ -202,32 +202,32 @@ export function ProjectEstimator() {
 
             {/* Metrics Breakdown */}
             <div className="mt-5 space-y-3 border-t border-[var(--color-soft-sand)] pt-4">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between gap-3 text-xs">
                 <span className="flex items-center gap-2 text-[var(--color-muted-brown)]">
-                  <Calendar className="h-4 w-4 text-[var(--color-brown-gold)]" />
-                  Estimated Schedule
+                  <Calendar className="h-4 w-4 shrink-0 text-[var(--color-brown-gold)]" />
+                  <span>Estimated Schedule</span>
                 </span>
-                <span className="font-bold text-[var(--color-dark-brown)]">
+                <span className="shrink-0 whitespace-nowrap font-bold text-[var(--color-dark-brown)]">
                   {selectedService.timelineWeeks}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between gap-3 text-xs">
                 <span className="flex items-center gap-2 text-[var(--color-muted-brown)]">
-                  <Layers className="h-4 w-4 text-[var(--color-brown-gold)]" />
-                  Review Milestones
+                  <Layers className="h-4 w-4 shrink-0 text-[var(--color-brown-gold)]" />
+                  <span>Review Milestones</span>
                 </span>
-                <span className="font-bold text-[var(--color-dark-brown)]">
+                <span className="shrink-0 whitespace-nowrap font-bold text-[var(--color-dark-brown)]">
                   {totalMilestones} Structured Phases
                 </span>
               </div>
 
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between gap-3 text-xs">
                 <span className="flex items-center gap-2 text-[var(--color-muted-brown)]">
-                  <ShieldCheck className="h-4 w-4 text-[var(--color-brown-gold)]" />
-                  Payment Protocol
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--color-brown-gold)]" />
+                  <span>Payment Protocol</span>
                 </span>
-                <span className="font-bold text-[var(--color-dark-brown)]">
+                <span className="shrink-0 whitespace-nowrap font-bold text-[var(--color-dark-brown)]">
                   Milestone-Gated
                 </span>
               </div>
@@ -274,10 +274,10 @@ export function ProjectEstimator() {
           <div className="mt-6">
             <Link
               href={contactUrl}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--color-brown-gold)] px-5 py-3 text-xs font-semibold text-white shadow-md transition-all hover:bg-[var(--accent-hover)]"
+              className="min-h-11 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--color-brown-gold)] px-5 py-3 text-xs font-semibold text-white shadow-md transition-all hover:bg-[var(--accent-hover)]"
             >
               Start Project Inquiry With This Scope
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4 shrink-0" />
             </Link>
             <p className="mt-2 text-center text-[10px] text-[var(--color-muted-brown)]">
               No immediate commitment. Pre-fills your project inquiry with configured parameters.

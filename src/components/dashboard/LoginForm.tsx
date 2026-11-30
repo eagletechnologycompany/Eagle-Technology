@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Lock, AlertCircle, ArrowLeft, Info, Eye, EyeOff } from "lucide-react";
+import { Lock, AlertCircle, ArrowLeft, Info, Eye, EyeOff, User } from "lucide-react";
 import { EagleLogo } from "@/components/ui/EagleLogo";
 
 export function LoginForm({ sessionExpired }: { sessionExpired: boolean }) {
@@ -59,12 +59,12 @@ export function LoginForm({ sessionExpired }: { sessionExpired: boolean }) {
 
           {/* Dual Tab Switcher */}
           <div className="mt-4 grid w-full grid-cols-2 rounded-xl bg-[var(--color-warm-off-white)] p-1 text-xs font-semibold">
-            <span className="rounded-lg bg-white py-1.5 text-[var(--color-dark-brown)] shadow-xs">
+            <span className="flex min-h-9 items-center justify-center rounded-lg bg-white text-[var(--color-dark-brown)] shadow-xs">
               Sign In
             </span>
             <Link
               href="/signup"
-              className="rounded-lg py-1.5 text-[var(--color-muted-brown)] transition-colors hover:text-[var(--color-dark-brown)]"
+              className="flex min-h-9 items-center justify-center rounded-lg text-[var(--color-muted-brown)] transition-colors hover:text-[var(--color-dark-brown)]"
             >
               Create Account
             </Link>
@@ -106,17 +106,20 @@ export function LoginForm({ sessionExpired }: { sessionExpired: boolean }) {
             >
               Email or Username
             </label>
-            <input
-              id="username"
-              name="username"
-              type="text"
-              autoComplete="username"
-              required
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="name@company.com or account ID"
-              className="w-full rounded-lg border border-[var(--color-soft-sand)] bg-[var(--color-warm-off-white)] px-3.5 py-2.5 text-sm text-[var(--color-deep-brown)] focus:border-[var(--color-brown-gold)] focus:bg-white focus:outline-none"
-            />
+            <div className="relative">
+              <User className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--color-muted-brown)]" aria-hidden="true" />
+              <input
+                id="username"
+                name="username"
+                type="text"
+                autoComplete="username"
+                required
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="name@company.com or account ID"
+                className="min-h-11 w-full rounded-lg border border-[var(--color-soft-sand)] bg-[var(--color-warm-off-white)] py-2.5 pr-3.5 pl-9 text-sm text-[var(--color-deep-brown)] focus:border-[var(--color-brown-gold)] focus:bg-white focus:outline-none"
+              />
+            </div>
           </div>
 
           <div>
@@ -127,6 +130,7 @@ export function LoginForm({ sessionExpired }: { sessionExpired: boolean }) {
               Password
             </label>
             <div className="relative">
+              <Lock className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--color-muted-brown)]" aria-hidden="true" />
               <input
                 id="password"
                 name="password"
@@ -136,15 +140,17 @@ export function LoginForm({ sessionExpired }: { sessionExpired: boolean }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your account password"
-                className="w-full rounded-lg border border-[var(--color-soft-sand)] bg-[var(--color-warm-off-white)] py-2.5 pr-10 pl-3.5 text-sm text-[var(--color-deep-brown)] focus:border-[var(--color-brown-gold)] focus:bg-white focus:outline-none"
+                className="min-h-11 w-full rounded-lg border border-[var(--color-soft-sand)] bg-[var(--color-warm-off-white)] py-2.5 pr-11 pl-9 text-sm text-[var(--color-deep-brown)] focus:border-[var(--color-brown-gold)] focus:bg-white focus:outline-none"
               />
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute top-2.5 right-2.5 text-[var(--color-muted-brown)] hover:text-[var(--color-dark-brown)]"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-pressed={showPassword}
                 aria-label={showPassword ? "Hide password" : "Show password"}
+                title={showPassword ? "Hide password" : "Show password"}
+                className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-[var(--color-muted-brown)] transition-colors hover:text-[var(--color-dark-brown)] focus-visible:outline-2 focus-visible:outline-[var(--color-brown-gold)]"
               >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
               </button>
             </div>
           </div>
@@ -152,7 +158,7 @@ export function LoginForm({ sessionExpired }: { sessionExpired: boolean }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-[var(--color-brown-gold)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
+            className="min-h-11 w-full rounded-lg bg-[var(--color-brown-gold)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
           >
             {loading ? "Signing in..." : "Sign In to Platform"}
           </button>

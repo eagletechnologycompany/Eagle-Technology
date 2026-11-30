@@ -28,10 +28,12 @@ export function RequestsClient({
   const [details, setDetails] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
+    setErrorMessage(null);
 
     try {
       const res = await fetch("/api/portal/requests", {
@@ -58,10 +60,10 @@ export function RequestsClient({
         setTitle("");
         setDetails("");
       } else {
-        alert(data.error || "Failed to submit request.");
+        setErrorMessage(data.error || "Failed to submit request.");
       }
     } catch {
-      alert("Network error. Please try again.");
+      setErrorMessage("Network error. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -87,6 +89,22 @@ export function RequestsClient({
           {showForm ? "Cancel Request" : "New Request"}
         </button>
       </div>
+
+      {errorMessage && (
+        <div
+          role="alert"
+          className="flex items-center justify-between rounded-xl border border-red-300 bg-red-50 p-4 text-xs font-semibold text-red-900"
+        >
+          <span>{errorMessage}</span>
+          <button
+            type="button"
+            onClick={() => setErrorMessage(null)}
+            className="text-red-700 hover:text-red-900"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {successMessage && (
         <div

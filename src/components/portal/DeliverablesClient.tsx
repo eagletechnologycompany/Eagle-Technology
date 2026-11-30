@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   CheckCircle2,
   Clock,
@@ -35,12 +35,29 @@ export function DeliverablesClient({
   const [reviewNotes, setReviewNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const closeModal = useCallback(() => {
+    setActiveModalId(null);
+    setReviewNotes("");
+  }, []);
+
+  // Escape key to close modal
+  useEffect(() => {
+    if (!activeModalId) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") closeModal();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeModalId, closeModal]);
 
   async function handleActionSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!activeModalId) return;
 
     setSubmitting(true);
+    setErrorMessage(null);
     try {
       const res = await fetch("/api/portal/deliverables", {
         method: "POST",
@@ -72,9 +89,11 @@ export function DeliverablesClient({
         );
         setActiveModalId(null);
         setReviewNotes("");
+      } else {
+        setErrorMessage(data.error || "Unable to submit review action.");
       }
     } catch {
-      alert("Failed to submit review action. Please check your network connection.");
+      setErrorMessage("Failed to submit review action. Please check your network connection.");
     } finally {
       setSubmitting(false);
     }
@@ -82,6 +101,21 @@ export function DeliverablesClient({
 
   return (
     <div className="space-y-6">
+      {errorMessage && (
+        <div
+          role="alert"
+          className="flex items-center justify-between rounded-xl border border-red-300 bg-red-50 p-4 text-xs font-semibold text-red-900"
+        >
+          <span>{errorMessage}</span>
+          <button
+            type="button"
+            onClick={() => setErrorMessage(null)}
+            className="text-red-700 hover:text-red-900"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
       {feedbackMessage && (
         <div
           role="status"
@@ -230,8 +264,16 @@ export function DeliverablesClient({
 
       {/* Action Review Modal */}
       {activeModalId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-[var(--color-soft-sand)] bg-white p-6 shadow-xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={closeModal}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-2xl border border-[var(--color-soft-sand)] bg-white p-6 shadow-xl"
+          >
             <h3 className="text-lg font-bold text-[var(--color-dark-brown)]">
               {modalAction === "approve" ? "Confirm Deliverable Sign-Off" : "Request Scope or Design Revision"}
             </h3>
@@ -263,7 +305,7 @@ export function DeliverablesClient({
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setActiveModalId(null)}
+                  onClick={closeModal}
                   className="rounded-lg border border-[var(--color-soft-sand)] px-4 py-2 text-xs font-semibold text-[var(--color-muted-brown)] hover:bg-[var(--color-warm-off-white)]"
                 >
                   Cancel
