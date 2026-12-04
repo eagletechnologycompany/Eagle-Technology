@@ -12,7 +12,7 @@ This document details account lifecycle, role-based access control, private docu
    - `backend` — Backend Developer
    - `design` — Graphic Designer & Video Editor
    - `ai-automation` — AI & Automation Specialist
-2. Initial passwords can be supplied via environment variables (`EAGLE_FOUNDER_BOOTSTRAP_PASSWORD` or role-specific `EAGLE_BOOTSTRAP_<ROLE>_PASSWORD`). For local development only, the fallback bootstrap password is `EagleFounders!2026` — **change immediately in Settings after first sign-in or via environment configuration before deployment**.
+2. Initial passwords must be supplied via environment variables (`EAGLE_FOUNDER_BOOTSTRAP_PASSWORD` or role-specific `EAGLE_BOOTSTRAP_<ROLE>_PASSWORD`) in `.env.local` before first startup — **rotate immediately in Settings after first sign-in or via environment configuration before deployment**. Internal founder credentials are never exposed in public documentation or client-facing bundles.
 3. Passwords are stored exclusively as per-user randomly salted `scrypt` hashes (`scrypt$<salt>$<derivedKey>`). Plaintext passwords are never persisted or exposed to client code.
 
 ---
