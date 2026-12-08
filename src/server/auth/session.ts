@@ -395,6 +395,37 @@ export async function requireApiAuth(
   return { ok: true, founder };
 }
 
+export async function requireFounderApiAuth(
+  requiredPermission?: Permission
+): Promise<
+  | { ok: true; founder: AuthenticatedFounder }
+  | { ok: false; response: NextResponse }
+> {
+  const auth = await requireApiAuth(requiredPermission);
+  if (!auth.ok) return auth;
+
+  if (auth.founder.roleId === "client") {
+    const db = getDb();
+    logAudit(db, {
+      actorUserId: auth.founder.userId,
+      actorRole: auth.founder.roleId,
+      action: "auth.permission_denied",
+      targetType: "dashboard_api",
+      targetId: requiredPermission ?? "founder_only",
+      status: "denied",
+    });
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { ok: false, error: "Founder or internal staff access required." },
+        { status: 403 }
+      ),
+    };
+  }
+
+  return auth;
+}
+
 export function getSessionCookieOptions(expiresAt?: string) {
   return {
     httpOnly: true,

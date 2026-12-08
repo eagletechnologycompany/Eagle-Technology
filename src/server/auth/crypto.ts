@@ -69,12 +69,14 @@ export function getSessionSecret(): string {
     globalForSecret.__eagleSessionSecret = generated;
     return generated;
   } catch {
-    const fallback = crypto
-      .createHash("sha256")
-      .update("eagle-local-fallback-key-configure-EAGLE_SESSION_SECRET")
-      .digest("hex");
-    globalForSecret.__eagleSessionSecret = fallback;
-    return fallback;
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "EAGLE_SESSION_SECRET must be configured (at least 32 characters) in production."
+      );
+    }
+    const ephemeral = crypto.randomBytes(32).toString("hex");
+    globalForSecret.__eagleSessionSecret = ephemeral;
+    return ephemeral;
   }
 }
 

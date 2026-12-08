@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { PROJECT_PHASES, PROJECT_STATUSES } from "@/lib/dashboard-constants";
 import { getDb } from "@/server/db/client";
-import { hasPermission, requireApiAuth } from "@/server/auth/session";
+import { hasPermission, requireFounderApiAuth } from "@/server/auth/session";
 import { generateId } from "@/server/auth/crypto";
 import { logActivity, logAudit } from "@/server/auth/audit";
 import { canAccessProject } from "@/server/dashboard/queries";
@@ -11,7 +11,7 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireApiAuth("project.view");
+  const auth = await requireFounderApiAuth("project.view");
   if (!auth.ok) return auth.response;
 
   const { id } = await params;
@@ -128,7 +128,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireApiAuth("project.edit");
+  const auth = await requireFounderApiAuth("project.edit");
   if (!auth.ok) return auth.response;
 
   const { id } = await params;
@@ -223,7 +223,7 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireApiAuth("project.view");
+  const auth = await requireFounderApiAuth("project.view");
   if (!auth.ok) return auth.response;
 
   const { id } = await params;

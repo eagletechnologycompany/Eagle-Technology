@@ -5,7 +5,7 @@ import {
   TASK_TYPES,
 } from "@/lib/dashboard-constants";
 import { getDb } from "@/server/db/client";
-import { hasPermission, requireApiAuth } from "@/server/auth/session";
+import { hasPermission, requireFounderApiAuth } from "@/server/auth/session";
 import { generateId } from "@/server/auth/crypto";
 import {
   createNotification,
@@ -18,7 +18,7 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireApiAuth("task.view");
+  const auth = await requireFounderApiAuth("task.view");
   if (!auth.ok) return auth.response;
 
   const { id } = await params;
@@ -75,7 +75,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireApiAuth("task.edit");
+  const auth = await requireFounderApiAuth("task.edit");
   if (!auth.ok) return auth.response;
 
   const { id } = await params;
@@ -263,7 +263,7 @@ export async function POST(
   }
 
   if (contentType.includes("multipart/form-data")) {
-    const auth = await requireApiAuth("document.upload");
+    const auth = await requireFounderApiAuth("document.upload");
     if (!auth.ok) return auth.response;
 
     const formData = await request.formData();
@@ -306,7 +306,7 @@ export async function POST(
   }
 
   // Comment creation
-  const auth = await requireApiAuth("comment.create");
+  const auth = await requireFounderApiAuth("comment.create");
   if (!auth.ok) return auth.response;
 
   let body: { comment?: unknown };

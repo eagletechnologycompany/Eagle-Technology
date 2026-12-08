@@ -4,5 +4,6 @@ import { TeamClient } from "@/components/dashboard/TeamClient";
 
 export default async function TeamPage() {
   const founder = await requireFounderPage("team.view");
-  return <TeamClient currentUserId={founder.userId} />;
+  const canManageInvites = founder.permissions.includes("settings.manage");
+  return <TeamClient currentUserId={founder.userId} canManageInvites={canManageInvites} />;
 }

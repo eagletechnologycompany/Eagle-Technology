@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db/client";
-import { requireApiAuth } from "@/server/auth/session";
+import { requireFounderApiAuth } from "@/server/auth/session";
 import { logAudit } from "@/server/auth/audit";
 import {
   canUserAccessDocument,
@@ -11,7 +11,7 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireApiAuth("document.view");
+  const auth = await requireFounderApiAuth("document.view");
   if (!auth.ok) return auth.response;
 
   const { id } = await params;

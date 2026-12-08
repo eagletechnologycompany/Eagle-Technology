@@ -4,7 +4,7 @@ import {
   DOCUMENT_CATEGORIES,
 } from "@/lib/dashboard-constants";
 import { getDb } from "@/server/db/client";
-import { requireApiAuth } from "@/server/auth/session";
+import { requireFounderApiAuth } from "@/server/auth/session";
 import { generateId } from "@/server/auth/crypto";
 import { logActivity, logAudit } from "@/server/auth/audit";
 import {
@@ -13,7 +13,7 @@ import {
 } from "@/server/documents/storage";
 
 export async function GET(request: Request) {
-  const auth = await requireApiAuth("document.view");
+  const auth = await requireFounderApiAuth("document.view");
   if (!auth.ok) return auth.response;
 
   const { searchParams } = new URL(request.url);
@@ -62,7 +62,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireApiAuth("document.upload");
+  const auth = await requireFounderApiAuth("document.upload");
   if (!auth.ok) return auth.response;
 
   const formData = await request.formData();
@@ -161,7 +161,7 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const auth = await requireApiAuth("document.delete");
+  const auth = await requireFounderApiAuth("document.delete");
   if (!auth.ok) return auth.response;
 
   let body: { id?: unknown };

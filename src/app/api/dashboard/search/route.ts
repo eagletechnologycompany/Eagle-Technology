@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db/client";
-import { requireApiAuth } from "@/server/auth/session";
+import { requireFounderApiAuth } from "@/server/auth/session";
 import { getAccessibleProjectIds } from "@/server/dashboard/queries";
 import { canUserAccessDocument } from "@/server/documents/storage";
 
 export async function GET(request: Request) {
-  const auth = await requireApiAuth();
+  const auth = await requireFounderApiAuth();
   if (!auth.ok) return auth.response;
 
   const { searchParams } = new URL(request.url);

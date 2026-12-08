@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db/client";
-import { hasPermission, requireApiAuth } from "@/server/auth/session";
+import { hasPermission, requireFounderApiAuth } from "@/server/auth/session";
 
 export async function GET(request: Request) {
-  const auth = await requireApiAuth();
+  const auth = await requireFounderApiAuth();
   if (!auth.ok) return auth.response;
 
   const { searchParams } = new URL(request.url);

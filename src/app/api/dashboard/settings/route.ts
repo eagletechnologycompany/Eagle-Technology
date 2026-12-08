@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db/client";
-import { hasPermission, requireApiAuth } from "@/server/auth/session";
+import { hasPermission, requireFounderApiAuth } from "@/server/auth/session";
 import { hashPassword, verifyPassword } from "@/server/auth/crypto";
 import { logActivity, logAudit } from "@/server/auth/audit";
 
 export async function GET() {
-  const auth = await requireApiAuth();
+  const auth = await requireFounderApiAuth();
   if (!auth.ok) return auth.response;
 
   const db = getDb();
@@ -38,7 +38,7 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
-  const auth = await requireApiAuth();
+  const auth = await requireFounderApiAuth();
   if (!auth.ok) return auth.response;
 
   let body: Record<string, unknown>;

@@ -8,6 +8,7 @@ import {
   Send,
   Webhook,
   Sparkles,
+  Trash2,
 } from "lucide-react";
 
 interface SandboxKey {
@@ -28,6 +29,7 @@ export function DeveloperSandboxClient({
   const [copiedKey, setCopiedKey] = useState(false);
   const [copiedSnippet, setCopiedSnippet] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [revokingId, setRevokingId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"curl" | "typescript" | "python">("typescript");
 
@@ -70,6 +72,28 @@ export function DeveloperSandboxClient({
       setErrorMessage("Failed to generate sandbox key. Please check your connection.");
     } finally {
       setCreating(false);
+    }
+  }
+
+  async function handleRevokeKey(id: string) {
+    setRevokingId(id);
+    setErrorMessage(null);
+    try {
+      const res = await fetch("/api/portal/developer/keys", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        setKeys((prev) => prev.filter((k) => k.id !== id));
+      } else {
+        setErrorMessage(data.error || "Failed to revoke sandbox key.");
+      }
+    } catch {
+      setErrorMessage("Failed to revoke sandbox key. Please check your connection.");
+    } finally {
+      setRevokingId(null);
     }
   }
 
@@ -238,8 +262,19 @@ for item in pending:
                     {k.label}
                   </p>
                 </div>
-                <div className="text-[11px] text-[var(--color-muted-brown)]">
-                  Created: {new Date(k.created_at).toLocaleDateString()}
+                <div className="flex items-center gap-3">
+                  <span className="text-[11px] text-[var(--color-muted-brown)]">
+                    Created: {new Date(k.created_at).toLocaleDateString()}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleRevokeKey(k.id)}
+                    disabled={revokingId === k.id}
+                    className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-100 disabled:opacity-60"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                    {revokingId === k.id ? "Revoking..." : "Revoke"}
+                  </button>
                 </div>
               </div>
             ))}

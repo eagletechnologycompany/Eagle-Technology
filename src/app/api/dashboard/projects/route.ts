@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { PROJECT_PHASES, PROJECT_STATUSES } from "@/lib/dashboard-constants";
 import { getDb } from "@/server/db/client";
-import { requireApiAuth } from "@/server/auth/session";
+import { requireFounderApiAuth } from "@/server/auth/session";
 import { generateId } from "@/server/auth/crypto";
 import { logActivity, logAudit } from "@/server/auth/audit";
 import { getAccessibleProjectIds } from "@/server/dashboard/queries";
 
 export async function GET() {
-  const auth = await requireApiAuth("project.view");
+  const auth = await requireFounderApiAuth("project.view");
   if (!auth.ok) return auth.response;
 
   const db = getDb();
@@ -30,7 +30,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireApiAuth("project.create");
+  const auth = await requireFounderApiAuth("project.create");
   if (!auth.ok) return auth.response;
 
   let body: Record<string, unknown>;

@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { GOAL_STATUSES } from "@/lib/dashboard-constants";
 import { getDb } from "@/server/db/client";
-import { requireApiAuth } from "@/server/auth/session";
+import { requireFounderApiAuth } from "@/server/auth/session";
 import { generateId } from "@/server/auth/crypto";
 import { logActivity } from "@/server/auth/audit";
 
 export async function GET() {
-  const auth = await requireApiAuth();
+  const auth = await requireFounderApiAuth();
   if (!auth.ok) return auth.response;
 
   const db = getDb();
@@ -25,7 +25,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireApiAuth("goal.create");
+  const auth = await requireFounderApiAuth("goal.create");
   if (!auth.ok) return auth.response;
 
   let body: Record<string, unknown>;
@@ -94,7 +94,7 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const auth = await requireApiAuth("goal.edit");
+  const auth = await requireFounderApiAuth("goal.edit");
   if (!auth.ok) return auth.response;
 
   let body: Record<string, unknown>;
