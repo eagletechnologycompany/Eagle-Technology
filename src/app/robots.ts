@@ -13,6 +13,7 @@ export default function robots(): MetadataRoute.Robots {
         "/api/portal",
         "/api/auth",
         "/login",
+        "/invite",
         "/unauthorized",
       ],
     },
