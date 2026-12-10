@@ -114,8 +114,6 @@ export function QuietHero() {
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--color-brown-gold)]" />
               </span>
               <span>{SITE_CONFIG.origin}</span>
-              <span className="text-[var(--color-soft-sand)]">|</span>
-              <span className="text-[var(--color-muted-brown)]">{SITE_CONFIG.teamSizeLabel}</span>
             </div>
             <div className="inline-flex items-center gap-2 rounded-full border border-[var(--color-brown-gold)]/30 bg-[var(--color-pale-gold)]/80 px-3 py-1.5 text-[11px] font-semibold text-[var(--color-dark-brown)]">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />

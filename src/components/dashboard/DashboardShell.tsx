@@ -213,7 +213,7 @@ export function DashboardShell({
     <div className="flex min-h-screen bg-[var(--color-warm-off-white)] text-[var(--color-deep-brown)]">
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden lg:flex flex-col border-r border-[var(--color-dark-brown)] bg-[var(--color-deep-brown)] text-white transition-all duration-200 ${
+        className={`hidden lg:flex lg:sticky lg:top-0 lg:h-screen lg:shrink-0 flex-col border-r border-[var(--color-dark-brown)] bg-[var(--color-deep-brown)] text-white transition-all duration-200 ${
           collapsed ? "w-20" : "w-64"
         }`}
       >
