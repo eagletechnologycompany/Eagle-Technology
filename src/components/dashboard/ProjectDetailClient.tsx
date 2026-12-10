@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Archive, CheckCircle2, Plus } from "lucide-react";
+import { ArrowLeft, Archive, CheckCircle2, Plus, Globe, Lock, Trash2 } from "lucide-react";
 import {
   Permission,
   PROJECT_PHASES,
@@ -40,6 +40,8 @@ interface ProjectDetailData {
     notes: string;
     completion_review: string;
     is_demo: number;
+    is_public?: number;
+    publication_status?: string;
   };
   tasks: Array<{ id: string; title: string; status: string; priority: string; owner_label: string | null; due_date: string }>;
   milestones: Array<{ id: string; title: string; description: string; due_date: string; status: string }>;
@@ -72,6 +74,10 @@ export function ProjectDetailClient({
 
   const canEdit = permissions.includes("project.edit");
   const canArchive = permissions.includes("project.archive");
+  const canPublish = permissions.includes("project.publish");
+  const canDelete = permissions.includes("project.delete");
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [actionMsg, setActionMsg] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -177,19 +183,101 @@ export function ProjectDetailClient({
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Projects
         </Link>
-        {canArchive && (
-          <button
-            type="button"
-            onClick={async () => {
-              await patchProject({ archive: true });
-              router.push("/dashboard/projects");
-            }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
-          >
-            <Archive className="h-3.5 w-3.5" /> Archive Project
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {canPublish && (
+            <button
+              type="button"
+              onClick={async () => {
+                setError("");
+                setActionMsg("");
+                const isPublished = project.is_public === 1 && project.publication_status === "published";
+                const res = await fetch(`/api/dashboard/projects/${projectId}/publish`, {
+                  method: isPublished ? "DELETE" : "POST",
+                });
+                const json = await res.json();
+                if (!res.ok || !json.ok) {
+                  setError(json.error || "Unable to update publication status.");
+                  return;
+                }
+                setActionMsg(
+                  isPublished
+                    ? "Project unpublished and removed from public Our Work."
+                    : "Project published to public Our Work."
+                );
+                await load();
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-brown-gold)] bg-[var(--color-pale-gold)] px-3 py-1.5 text-xs font-semibold text-[var(--color-dark-brown)] hover:bg-[var(--color-brown-gold)] hover:text-white"
+            >
+              {project.is_public === 1 && project.publication_status === "published" ? (
+                <>
+                  <Lock className="h-3.5 w-3.5" /> Unpublish from Our Work
+                </>
+              ) : (
+                <>
+                  <Globe className="h-3.5 w-3.5" /> Publish to Our Work
+                </>
+              )}
+            </button>
+          )}
+          {canArchive && (
+            <button
+              type="button"
+              onClick={async () => {
+                await fetch(`/api/dashboard/projects/${projectId}/archive`, { method: "POST" });
+                router.push("/dashboard/projects");
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-50"
+            >
+              <Archive className="h-3.5 w-3.5" /> Archive Project
+            </button>
+          )}
+          {canDelete && (
+            <button
+              type="button"
+              onClick={() => setConfirmDelete(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+            >
+              <Trash2 className="h-3.5 w-3.5" /> Delete Project
+            </button>
+          )}
+        </div>
       </div>
+
+      {actionMsg && (
+        <div role="status" className="rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-900">
+          {actionMsg}
+        </div>
+      )}
+
+      {confirmDelete && (
+        <div role="dialog" aria-modal="true" className="rounded-xl border border-red-300 bg-red-50 p-4 text-xs text-red-950">
+          <p className="font-bold">Confirm Project Deletion</p>
+          <p className="mt-1">
+            Deleting this project will remove it from active workspaces and unpublish it from public view. This action is recorded in the security audit log.
+          </p>
+          <div className="mt-3 flex gap-2">
+            <button
+              type="button"
+              onClick={async () => {
+                const res = await fetch(`/api/dashboard/projects/${projectId}`, { method: "DELETE" });
+                if (res.ok) {
+                  router.push("/dashboard/projects");
+                }
+              }}
+              className="rounded-lg bg-red-700 px-3 py-1.5 font-semibold text-white hover:bg-red-800"
+            >
+              Yes, Delete Project
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmDelete(false)}
+              className="rounded-lg border border-red-300 bg-white px-3 py-1.5 font-semibold text-red-900"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Header + 8-Phase Progress Stepper */}
       <section className="rounded-2xl border border-[var(--color-soft-sand)] bg-white p-6">
@@ -199,6 +287,17 @@ export function ProjectDetailClient({
               <StatusBadge value={project.status} />
               <span className="rounded-full bg-[var(--color-pale-gold)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-dark-brown)]">
                 Phase: {project.phase}
+              </span>
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                  project.is_public === 1 && project.publication_status === "published"
+                    ? "bg-emerald-100 text-emerald-800"
+                    : "bg-stone-100 text-stone-700"
+                }`}
+              >
+                {project.is_public === 1 && project.publication_status === "published"
+                  ? "Public: Published"
+                  : `Visibility: ${project.publication_status ?? "draft"}`}
               </span>
               {project.is_demo === 1 && (
                 <span className="rounded-full border border-[var(--color-brown-gold)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-brown-gold)]">
