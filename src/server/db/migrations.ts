@@ -367,6 +367,79 @@ const MIGRATIONS: Migration[] = [
       CREATE INDEX IF NOT EXISTS idx_invitations_role ON staff_invitations(role_id);
     `,
   },
+  {
+    version: 4,
+    name: "project_publication_inquiries_auth_tokens",
+    sql: `
+      ALTER TABLE projects ADD COLUMN slug TEXT;
+      ALTER TABLE projects ADD COLUMN category TEXT NOT NULL DEFAULT 'Software Development';
+      ALTER TABLE projects ADD COLUMN summary TEXT NOT NULL DEFAULT '';
+      ALTER TABLE projects ADD COLUMN problem TEXT NOT NULL DEFAULT '';
+      ALTER TABLE projects ADD COLUMN solution TEXT NOT NULL DEFAULT '';
+      ALTER TABLE projects ADD COLUMN impact TEXT NOT NULL DEFAULT '';
+      ALTER TABLE projects ADD COLUMN image_url TEXT NOT NULL DEFAULT '';
+      ALTER TABLE projects ADD COLUMN github_url TEXT NOT NULL DEFAULT '';
+      ALTER TABLE projects ADD COLUMN live_url TEXT NOT NULL DEFAULT '';
+      ALTER TABLE projects ADD COLUMN technologies_json TEXT NOT NULL DEFAULT '[]';
+      ALTER TABLE projects ADD COLUMN is_featured INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE projects ADD COLUMN is_public INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE projects ADD COLUMN publication_status TEXT NOT NULL DEFAULT 'draft';
+      ALTER TABLE projects ADD COLUMN published_at TEXT;
+      ALTER TABLE projects ADD COLUMN published_by TEXT REFERENCES users(id);
+      ALTER TABLE projects ADD COLUMN updated_by TEXT REFERENCES users(id);
+      ALTER TABLE projects ADD COLUMN deleted_at TEXT;
+
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_projects_slug ON projects(slug) WHERE slug IS NOT NULL;
+      CREATE INDEX IF NOT EXISTS idx_projects_public ON projects(is_public, publication_status, deleted_at);
+
+      ALTER TABLE users ADD COLUMN email_verified_at TEXT;
+
+      CREATE TABLE IF NOT EXISTS inquiries (
+        id TEXT PRIMARY KEY,
+        full_name TEXT NOT NULL,
+        organization TEXT NOT NULL DEFAULT '',
+        email TEXT NOT NULL,
+        phone TEXT NOT NULL DEFAULT '',
+        subject TEXT NOT NULL,
+        service TEXT NOT NULL,
+        current_problem TEXT NOT NULL DEFAULT '',
+        desired_outcome TEXT NOT NULL DEFAULT '',
+        timeline TEXT NOT NULL DEFAULT '',
+        budget_range TEXT NOT NULL DEFAULT '',
+        description TEXT NOT NULL,
+        referral_source TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'new',
+        assigned_to TEXT REFERENCES users(id),
+        notes TEXT NOT NULL DEFAULT '',
+        approved_user_id TEXT REFERENCES users(id),
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS password_resets (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        token_hash TEXT NOT NULL UNIQUE,
+        expires_at TEXT NOT NULL,
+        used_at TEXT,
+        created_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS email_verifications (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        token_hash TEXT NOT NULL UNIQUE,
+        email TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        verified_at TEXT,
+        created_at TEXT NOT NULL
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_inquiries_status ON inquiries(status, created_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_password_resets_token ON password_resets(token_hash);
+      CREATE INDEX IF NOT EXISTS idx_email_verifications_token ON email_verifications(token_hash);
+    `,
+  },
 ];
 
 export function runMigrations(db: DatabaseSync): void {
