@@ -11,12 +11,16 @@ import {
   WORKING_PROCESS,
 } from "@/data/company";
 import { SOLUTION_AREAS } from "@/data/solutions";
-import { WORK_DEMONSTRATIONS } from "@/data/work";
+import { getDb } from "@/server/db/client";
+import { SqliteProjectRepository } from "@/server/repositories/project-repository";
 import { QuietHero } from "@/components/home/QuietHero";
 import { TechPlayground } from "@/components/home/TechPlayground";
 import { ProjectEstimator } from "@/components/home/ProjectEstimator";
 
+export const dynamic = "force-dynamic";
+
 export default function HomePage() {
+  const publishedProjects = new SqliteProjectRepository(getDb()).listPublishedPublic().slice(0, 3);
   return (
     <>
       <QuietHero />
@@ -152,50 +156,65 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. Featured Projects / Early-Stage Demonstrations */}
+      {/* 5. Approved Published Work */}
       <section className="border-b border-[var(--color-soft-sand)] bg-[var(--color-warm-off-white)] py-20 md:py-24">
         <div className="section-padding">
           <SectionHeading
             label="Our Work"
-            title="Transparent early-stage demonstrations"
-            description="In line with our commitment to integrity, we clearly distinguish internal builds and demonstration placeholders from future verified client case studies."
+            title="Approved projects and delivered systems"
+            description="Only reviewed, client-safe, and formally published work appears here."
           />
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {WORK_DEMONSTRATIONS.map((item, idx) => (
-              <MotionReveal key={item.id} delay={idx * 0.05}>
-                <article className="flex h-full flex-col justify-between rounded-2xl border border-[var(--color-soft-sand)] bg-white p-7">
-                  <div>
-                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                      <span className="rounded-full bg-[var(--color-pale-gold)] px-3 py-1 text-[11px] font-semibold text-[var(--color-dark-brown)]">
-                        {item.status}
-                      </span>
-                    </div>
-                    <h3 className="text-lg font-bold text-[var(--color-dark-brown)]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1 text-xs font-medium text-[var(--color-brown-gold)]">
-                      {item.category}
-                    </p>
-                    <p className="mt-3 text-sm leading-relaxed text-[var(--color-muted-brown)]">
-                      {item.proposedSolution}
-                    </p>
-                  </div>
-                  <div className="mt-5 border-t border-[var(--color-soft-sand)] pt-4">
-                    <p className="text-xs text-[var(--color-muted-brown)]">
-                      {item.outcomeNote}
-                    </p>
-                  </div>
-                </article>
-              </MotionReveal>
-            ))}
-          </div>
-
-          <div className="mt-10 text-center">
-            <Button href="/work" variant="outline">
-              Explore Our Work &amp; Transparency Policy
-            </Button>
-          </div>
+          {publishedProjects.length === 0 ? (
+            <div className="mx-auto max-w-2xl rounded-2xl border border-[var(--color-soft-sand)] bg-white p-8 text-center">
+              <p className="text-sm leading-relaxed text-[var(--color-muted-brown)]">
+                Our project stories are being prepared. Approved work will appear here as it is delivered.
+              </p>
+              <div className="mt-5">
+                <Button href="/work" variant="outline" size="sm">
+                  View Our Work Policy
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                {publishedProjects.map((item, idx) => (
+                  <MotionReveal key={item.id} delay={idx * 0.05}>
+                    <article className="flex h-full flex-col justify-between rounded-2xl border border-[var(--color-soft-sand)] bg-white p-7">
+                      <div>
+                        <span className="inline-block rounded-full bg-[var(--color-pale-gold)] px-3 py-1 text-[11px] font-semibold text-[var(--color-dark-brown)]">
+                          {item.category}
+                        </span>
+                        <h3 className="mt-3 text-lg font-bold text-[var(--color-dark-brown)]">
+                          <Link href={`/work/${item.slug}`} className="hover:text-[var(--color-brown-gold)]">
+                            {item.title}
+                          </Link>
+                        </h3>
+                        <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted-brown)]">
+                          {item.summary}
+                        </p>
+                      </div>
+                      <div className="mt-5 border-t border-[var(--color-soft-sand)] pt-4">
+                        <Link
+                          href={`/work/${item.slug}`}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-brown-gold)] hover:text-[var(--color-dark-brown)]"
+                        >
+                          Read Case Details
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Link>
+                      </div>
+                    </article>
+                  </MotionReveal>
+                ))}
+              </div>
+              <div className="mt-10 text-center">
+                <Button href="/work" variant="outline">
+                  Explore All Published Work
+                </Button>
+              </div>
+            </>
+          )}
         </div>
       </section>
 
@@ -229,107 +248,23 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 7. Connected Ecosystem: What Happens After You Partner With Us */}
-      <section className="border-b border-[var(--color-soft-sand)] bg-[var(--color-warm-off-white)] py-20 md:py-24">
+      {/* 7. Customer Portal Access */}
+      <section className="border-b border-[var(--color-soft-sand)] bg-[var(--color-warm-off-white)] py-14">
         <div className="section-padding">
-          <SectionHeading
-            label="Digital Ecosystem"
-            title="What happens after you partner with Eagle"
-            description="Our relationship is not a static exchange of files. Every client gains access to the private Eagle Platform to track milestones, inspect deliverables, and integrate developer tools."
-          />
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-            <MotionReveal delay={0.05}>
-              <div className="flex h-full flex-col justify-between rounded-2xl border border-[var(--color-soft-sand)] bg-white p-6 shadow-xs">
-                <div>
-                  <span className="font-mono text-xs font-bold text-[var(--color-brown-gold)]">
-                    PHASE 1
-                  </span>
-                  <h3 className="mt-2 text-base font-bold text-[var(--color-dark-brown)]">
-                    Scoping &amp; Discovery
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[var(--color-muted-brown)]">
-                    Our founding team holds an in-depth alignment conversation to define your exact business challenge, target users, and deliverable constraints.
-                  </p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-[var(--color-soft-sand)] text-[11px] font-semibold text-[var(--color-dark-brown)]">
-                  Founder direct consultation
-                </div>
-              </div>
-            </MotionReveal>
-
-            <MotionReveal delay={0.1}>
-              <div className="flex h-full flex-col justify-between rounded-2xl border border-[var(--color-soft-sand)] bg-white p-6 shadow-xs">
-                <div>
-                  <span className="font-mono text-xs font-bold text-[var(--color-brown-gold)]">
-                    PHASE 2
-                  </span>
-                  <h3 className="mt-2 text-base font-bold text-[var(--color-dark-brown)]">
-                    Platform Onboarding
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[var(--color-muted-brown)]">
-                    You receive secure access credentials to the private Customer Portal where active sprints, team leads, and project timelines are published.
-                  </p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-[var(--color-soft-sand)] text-[11px] font-semibold text-[var(--color-dark-brown)]">
-                  Dedicated customer workspace
-                </div>
-              </div>
-            </MotionReveal>
-
-            <MotionReveal delay={0.15}>
-              <div className="flex h-full flex-col justify-between rounded-2xl border border-[var(--color-soft-sand)] bg-white p-6 shadow-xs">
-                <div>
-                  <span className="font-mono text-xs font-bold text-[var(--color-brown-gold)]">
-                    PHASE 3
-                  </span>
-                  <h3 className="mt-2 text-base font-bold text-[var(--color-dark-brown)]">
-                    Deliverable Sign-Off
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[var(--color-muted-brown)]">
-                    Review UI prototypes, architecture contracts, and code milestones directly. Approve deliverables or request revisions with full audit tracking.
-                  </p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-[var(--color-soft-sand)] text-[11px] font-semibold text-[var(--color-dark-brown)]">
-                  Milestone-based acceptance
-                </div>
-              </div>
-            </MotionReveal>
-
-            <MotionReveal delay={0.2}>
-              <div className="flex h-full flex-col justify-between rounded-2xl border border-[var(--color-soft-sand)] bg-white p-6 shadow-xs">
-                <div>
-                  <span className="font-mono text-xs font-bold text-[var(--color-brown-gold)]">
-                    PHASE 4
-                  </span>
-                  <h3 className="mt-2 text-base font-bold text-[var(--color-dark-brown)]">
-                    Developer APIs &amp; Growth
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[var(--color-muted-brown)]">
-                    Leverage the Developer Sandbox, API keys, webhook simulators, and SDK documentation to connect your systems and scale your operations.
-                  </p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-[var(--color-soft-sand)] text-[11px] font-semibold text-[var(--color-dark-brown)]">
-                  Eagle Platform SDK &amp; APIs
-                </div>
-              </div>
-            </MotionReveal>
-          </div>
-
-          <div className="mt-10 rounded-2xl border border-[var(--color-brown-gold)]/30 bg-white p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div className="rounded-2xl border border-[var(--color-brown-gold)]/30 bg-white p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
             <div>
               <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-brown-gold)]">
-                Already Partnered with Eagle?
+                Customer &amp; Partner Portal
               </span>
-              <h3 className="text-lg font-bold text-[var(--color-dark-brown)] mt-1">
-                Access your Customer &amp; Partner Platform Portal
-              </h3>
-              <p className="text-xs text-[var(--color-muted-brown)] mt-1">
-                Sign in to review active sprint deliverables, submit change inquiries, or test API sandbox keys.
+              <h2 className="text-xl font-bold text-[var(--color-dark-brown)] mt-1">
+                Collaborate inside your dedicated Eagle workspace
+              </h2>
+              <p className="text-xs text-[var(--color-muted-brown)] mt-1 max-w-xl">
+                Register or sign in to track project milestones, review deliverables, submit structured scope requests, and access sandbox tools.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <Button href="/login" variant="secondary" size="md">
+              <Button href="/signin" variant="secondary" size="md">
                 Sign In to Platform
               </Button>
               <Button href="/signup" size="md" className="gap-1.5">

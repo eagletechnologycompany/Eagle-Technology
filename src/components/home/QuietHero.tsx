@@ -69,6 +69,8 @@ export function QuietHero() {
       className="relative overflow-hidden border-b border-[var(--color-soft-sand)] bg-[var(--color-warm-off-white)] py-20 md:py-28 lg:py-32"
     >
       <svg
+        viewBox="0 0 1200 600"
+        preserveAspectRatio="none"
         className="pointer-events-none absolute inset-0 h-full w-full text-[var(--color-dark-brown)]"
         aria-hidden="true"
       >
@@ -78,19 +80,21 @@ export function QuietHero() {
             <circle cx="0" cy="0" r="1.1" fill="currentColor" opacity="0.28" />
           </pattern>
         </defs>
-        <rect width="100%" height="100%" fill="url(#eagle-arch-grid)" />
+        <rect width="1200" height="600" fill="url(#eagle-arch-grid)" />
         <path
           d="M0 88 H220 L280 28 H520"
           fill="none"
           stroke="#B87333"
           strokeWidth="1"
+          vectorEffect="non-scaling-stroke"
           opacity="0.35"
         />
         <path
-          d="M100% 70% H78% L72% 82% H48%"
+          d="M1200 420 H936 L864 492 H576"
           fill="none"
           stroke="#4B2E0F"
           strokeWidth="1"
+          vectorEffect="non-scaling-stroke"
           opacity="0.2"
         />
       </svg>

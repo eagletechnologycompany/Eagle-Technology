@@ -19,7 +19,7 @@ const footerLinks = {
     { href: "/solutions#digital", label: "Digital Transformation" },
   ],
   platform: [
-    { href: "/login", label: "Platform Sign In" },
+    { href: "/signin", label: "Platform Sign In" },
     { href: "/signup", label: "Create Customer Account" },
     { href: "/portal", label: "Customer & Partner Portal" },
     { href: "/portal/developer", label: "Developer Sandbox & SDK" },

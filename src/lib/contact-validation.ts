@@ -4,9 +4,15 @@ export interface ContactPayload {
   fullName: string;
   organization: string;
   email: string;
+  phone?: string;
   subject: string;
   service: string;
+  currentProblem?: string;
+  desiredOutcome?: string;
+  timeline?: string;
+  budgetRange?: string;
   description: string;
+  referralSource?: string;
 }
 
 export type ContactErrors = Partial<Record<keyof ContactPayload, string>>;
@@ -34,9 +40,15 @@ export function validateContactPayload(input: Partial<ContactPayload>): {
     fullName: (input.fullName ?? "").trim(),
     organization: (input.organization ?? "").trim(),
     email: (input.email ?? "").trim(),
+    phone: (input.phone ?? "").trim(),
     subject: (input.subject ?? "").trim(),
     service: resolveInitialService(input.service),
+    currentProblem: (input.currentProblem ?? "").trim(),
+    desiredOutcome: (input.desiredOutcome ?? "").trim(),
+    timeline: (input.timeline ?? "").trim(),
+    budgetRange: (input.budgetRange ?? "").trim(),
     description: (input.description ?? "").trim(),
+    referralSource: (input.referralSource ?? "").trim(),
   };
 
   const errors: ContactErrors = {};

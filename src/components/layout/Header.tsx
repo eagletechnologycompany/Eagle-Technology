@@ -77,7 +77,7 @@ export function Header() {
         {/* Primary CTA + Mobile Toggle */}
         <div className="flex items-center gap-2 sm:gap-3">
           <Link
-            href="/login"
+            href="/signin"
             className="hidden sm:inline-flex items-center text-xs font-semibold text-[var(--color-dark-brown)] hover:text-[var(--color-brown-gold)] px-2.5 py-1.5 rounded-lg hover:bg-[var(--color-pale-gold)] transition-colors"
           >
             Sign In
@@ -139,7 +139,7 @@ export function Header() {
             })}
             <div className="grid grid-cols-2 gap-2 mt-2">
               <Link
-                href="/login"
+                href="/signin"
                 onClick={() => setMobileOpen(false)}
                 className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--color-soft-sand)] py-2 text-center text-xs font-semibold text-[var(--color-dark-brown)] hover:bg-[var(--color-pale-gold)]"
               >
