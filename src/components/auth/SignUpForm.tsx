@@ -65,18 +65,20 @@ export function SignUpForm() {
     e.preventDefault();
     setError("");
 
-    if (!agreedTerms) {
-      setError("Please accept the Terms of Service and Privacy Policy to proceed.");
-      return;
-    }
-
     if (password.length < 8) {
       setError("Password must be at least 8 characters long.");
+      document.getElementById("password")?.focus();
       return;
     }
 
     if (password !== confirmPassword) {
       setError("Passwords do not match. Please verify your password confirmation.");
+      document.getElementById("confirmPassword")?.focus();
+      return;
+    }
+
+    if (!agreedTerms) {
+      setError("Please accept the Terms of Service and Privacy Policy to proceed.");
       return;
     }
 
@@ -170,14 +172,13 @@ export function SignUpForm() {
                 htmlFor="organization"
                 className="mb-1 block text-xs font-semibold text-[var(--color-dark-brown)] uppercase"
               >
-                Organization / Company
+                Organization / Company <span className="font-normal text-[var(--color-muted-brown)]">(Optional)</span>
               </label>
               <div className="relative">
                 <Building2 className="absolute top-3 left-3 h-4 w-4 text-[var(--color-muted-brown)]" />
                 <input
                   id="organization"
                   type="text"
-                  required
                   value={organization}
                   onChange={(e) => setOrganization(e.target.value)}
                   placeholder="e.g. Horizon Fintech"

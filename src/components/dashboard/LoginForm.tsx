@@ -6,7 +6,15 @@ import Link from "next/link";
 import { Lock, AlertCircle, ArrowLeft, Info, Eye, EyeOff, User } from "lucide-react";
 import { EagleLogo } from "@/components/ui/EagleLogo";
 
-export function LoginForm({ sessionExpired }: { sessionExpired: boolean }) {
+export function LoginForm({
+  sessionExpired,
+  emailVerified,
+  passwordReset,
+}: {
+  sessionExpired: boolean;
+  emailVerified?: boolean;
+  passwordReset?: boolean;
+}) {
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -88,6 +96,26 @@ export function LoginForm({ sessionExpired }: { sessionExpired: boolean }) {
           </div>
         )}
 
+        {emailVerified && !error && (
+          <div
+            role="status"
+            className="mb-5 flex items-start gap-2.5 rounded-xl border border-emerald-300 bg-emerald-50 p-3.5 text-xs text-emerald-900"
+          >
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+            <span>Email verified successfully. You may now sign in to your account.</span>
+          </div>
+        )}
+
+        {passwordReset && !error && (
+          <div
+            role="status"
+            className="mb-5 flex items-start gap-2.5 rounded-xl border border-emerald-300 bg-emerald-50 p-3.5 text-xs text-emerald-900"
+          >
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+            <span>Your password has been updated. Please sign in with your new password.</span>
+          </div>
+        )}
+
         {error && (
           <div
             role="alert"
@@ -116,19 +144,27 @@ export function LoginForm({ sessionExpired }: { sessionExpired: boolean }) {
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="name@company.com or account ID"
+                placeholder="name@company.com"
                 className="min-h-11 w-full rounded-lg border border-[var(--color-soft-sand)] bg-[var(--color-warm-off-white)] py-2.5 pr-3.5 pl-9 text-sm text-[var(--color-deep-brown)] focus:border-[var(--color-brown-gold)] focus:bg-white focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label
-              htmlFor="password"
-              className="mb-1.5 block text-xs font-semibold tracking-wide text-[var(--color-dark-brown)] uppercase"
-            >
-              Password
-            </label>
+            <div className="mb-1.5 flex items-center justify-between">
+              <label
+                htmlFor="password"
+                className="block text-xs font-semibold tracking-wide text-[var(--color-dark-brown)] uppercase"
+              >
+                Password
+              </label>
+              <Link
+                href="/forgot-password"
+                className="text-xs font-medium text-[var(--color-brown-gold)] hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
             <div className="relative">
               <Lock className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--color-muted-brown)]" aria-hidden="true" />
               <input

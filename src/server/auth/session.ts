@@ -133,7 +133,7 @@ export function authenticateFounderCredentials(
 
 export function registerClientAccount(params: {
   fullName: string;
-  organization: string;
+  organization?: string;
   email: string;
   password: string;
   useCase?: string;
@@ -142,14 +142,10 @@ export function registerClientAccount(params: {
   const db = getDb();
   const normalizedEmail = params.email.trim().toLowerCase();
   const trimmedName = params.fullName.trim();
-  const trimmedOrg = params.organization.trim();
+  const trimmedOrg = (params.organization ?? "").trim() || "Independent";
 
   if (!trimmedName || trimmedName.length < 2) {
     return { ok: false, reason: "Full name must be at least 2 characters long." };
-  }
-
-  if (!trimmedOrg || trimmedOrg.length < 2) {
-    return { ok: false, reason: "Organization or company name must be at least 2 characters long." };
   }
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
