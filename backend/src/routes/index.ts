@@ -1,0 +1,80 @@
+import { Router } from "express";
+import type { DatabaseSync } from "node:sqlite";
+import type { BackendConfig } from "../config/env";
+import { AuthController } from "../controllers/auth.controller";
+import { HealthController } from "../controllers/health.controller";
+import { InquiryController } from "../controllers/inquiry.controller";
+import { ProjectController } from "../controllers/project.controller";
+import { TeamController } from "../controllers/team.controller";
+import { createAuthMiddleware } from "../middleware/auth.middleware";
+import { AuditRepository } from "../repositories/audit.repository";
+import { AuthService } from "../services/auth.service";
+import { InquiryService } from "../services/inquiry.service";
+import { ProjectService } from "../services/project.service";
+import { TeamService } from "../services/team.service";
+import { sendSuccess } from "../utils/response";
+
+export function buildRoutes(db: DatabaseSync, config: BackendConfig): Router {
+  const router = Router();
+  const { requireAuth, requirePermission } = createAuthMiddleware(db, config.sessionSecret);
+
+  const healthCtrl = new HealthController(db);
+  const authCtrl = new AuthController(new AuthService(db, config.sessionSecret, config.sessionTtlMs));
+  const teamCtrl = new TeamController(new TeamService(db));
+  const projectCtrl = new ProjectController(new ProjectService(db));
+  const inquiryCtrl = new InquiryController(new InquiryService(db));
+  const auditRepo = new AuditRepository(db);
+
+  // Health & readiness
+  router.get("/health", healthCtrl.health);
+  router.get("/ready", healthCtrl.ready);
+
+  // Public auth
+  router.post("/api/auth/signup", authCtrl.signup);
+  router.post("/api/auth/signin", authCtrl.signin);
+  router.post("/api/auth/signout", requireAuth, authCtrl.signout);
+  router.get("/api/auth/me", requireAuth, authCtrl.me);
+
+  // Controlled internal team & invitations
+  router.get("/api/team-members", requirePermission("admin.manage"), teamCtrl.listMembers);
+  router.post("/api/team-members", requirePermission("admin.manage"), teamCtrl.createMember);
+  router.patch("/api/team-members/:id", requirePermission("admin.manage"), teamCtrl.updateMember);
+  router.post("/api/team-members/:id/suspend", requirePermission("admin.manage"), teamCtrl.suspendMember);
+  router.post("/api/team-members/:id/reactivate", requirePermission("admin.manage"), teamCtrl.reactivateMember);
+  router.post("/api/invitations/staff", requirePermission("admin.manage"), teamCtrl.createInvitation);
+  router.post("/api/invitations/accept", teamCtrl.acceptInvitation);
+  router.post("/api/invitations/:id/revoke", requirePermission("admin.manage"), teamCtrl.revokeInvitation);
+
+  // Public & team inquiries
+  router.post("/api/inquiries", inquiryCtrl.submit);
+  router.get("/api/team/inquiries", requirePermission("inquiry.view"), inquiryCtrl.list);
+  router.get("/api/team/inquiries/:id", requirePermission("inquiry.view"), inquiryCtrl.getOne);
+  router.patch("/api/team/inquiries/:id", requirePermission("inquiry.manage"), inquiryCtrl.update);
+  router.post(
+    "/api/team/inquiries/:id/approve-customer",
+    requirePermission("inquiry.manage"),
+    inquiryCtrl.approveCustomer
+  );
+
+  // Team project CRUD & controlled publication
+  router.get("/api/team/projects", requirePermission("project.view"), projectCtrl.listInternal);
+  router.get("/api/team/projects/:id", requirePermission("project.view"), projectCtrl.getInternal);
+  router.post("/api/team/projects", requirePermission("project.create"), projectCtrl.create);
+  router.patch("/api/team/projects/:id", requirePermission("project.edit"), projectCtrl.update);
+  router.delete("/api/team/projects/:id", requirePermission("project.delete"), projectCtrl.softDelete);
+  router.post("/api/team/projects/:id/archive", requirePermission("project.archive"), projectCtrl.archive);
+  router.post("/api/team/projects/:id/restore", requirePermission("project.archive"), projectCtrl.restore);
+  router.post("/api/team/projects/:id/publish", requirePermission("project.publish"), projectCtrl.publish);
+  router.post("/api/team/projects/:id/unpublish", requirePermission("project.publish"), projectCtrl.unpublish);
+
+  // Public portfolio
+  router.get("/api/public/projects", projectCtrl.listPublic);
+  router.get("/api/public/projects/:slug", projectCtrl.getPublicBySlug);
+
+  // Audit logs
+  router.get("/api/team/audit-logs", requirePermission("audit.view"), (_req, res) => {
+    return sendSuccess(res, { logs: auditRepo.listRecent(100) });
+  });
+
+  return router;
+}
