@@ -51,10 +51,14 @@ export async function POST(request: Request) {
     });
   }
 
+  const emailConfigured = Boolean(process.env.SMTP_HOST);
+
   // Generic response to prevent account enumeration
   return NextResponse.json({
     ok: true,
-    message:
-      "If an active account matches that email, password reset instructions have been queued.",
+    emailDelivery: emailConfigured ? "queued" : "integration_pending",
+    message: emailConfigured
+      ? "If an active account matches that email, password reset instructions have been sent."
+      : "If an active account matches that email, a reset token was recorded (email delivery integration pending).",
   });
 }

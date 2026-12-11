@@ -22,8 +22,13 @@ export class ProjectController {
   listInternal = (req: Request, res: Response) => {
     const search = typeof req.query.search === "string" ? req.query.search : undefined;
     const status = typeof req.query.status === "string" ? req.query.status : undefined;
-    const projects = this.projectService.listInternal({ search, status });
-    return sendSuccess(res, { projects }, 200, { count: projects.length });
+    const page = Math.max(1, Number(req.query.page ?? 1) || 1);
+    const limit = Math.min(100, Math.max(1, Number(req.query.limit ?? 20) || 20));
+    const all = this.projectService.listInternal({ search, status });
+    const total = all.length;
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const projects = all.slice((page - 1) * limit, page * limit);
+    return sendSuccess(res, { projects }, 200, { count: projects.length, total, page, limit, totalPages });
   };
 
   getInternal = (req: Request, res: Response) => {

@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import cors from "cors";
 import express, { type NextFunction, type Request, type Response } from "express";
 import rateLimit from "express-rate-limit";
@@ -10,7 +11,17 @@ import { sendError } from "./utils/response";
 export function createApp(db: DatabaseSync, config: BackendConfig = loadConfig()) {
   const app = express();
 
-  app.use(helmet());
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const incomingId = req.headers["x-request-id"];
+    const requestId =
+      typeof incomingId === "string" && incomingId.trim().length > 0
+        ? incomingId.trim().slice(0, 64)
+        : `req_${crypto.randomBytes(6).toString("hex")}`;
+    res.setHeader("X-Request-Id", requestId);
+    next();
+  });
+
+  app.use(helmet({ frameguard: false }));
   app.use(
     cors({
       origin: config.corsOrigins,

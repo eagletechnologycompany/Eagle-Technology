@@ -25,9 +25,34 @@ export function buildRoutes(db: DatabaseSync, config: BackendConfig): Router {
   const inquiryCtrl = new InquiryController(new InquiryService(db));
   const auditRepo = new AuditRepository(db);
 
-  // Health & readiness
+  // Health, readiness & OpenAPI contract
   router.get("/health", healthCtrl.health);
   router.get("/ready", healthCtrl.ready);
+  router.get("/api/openapi.json", (_req, res) => {
+    return res.json({
+      openapi: "3.0.3",
+      info: {
+        title: "Eagle Technology Platform API",
+        version: "1.0.0",
+        description: "Authentication, RBAC, inquiries, project CRUD, and controlled publication API.",
+      },
+      paths: {
+        "/health": { get: { summary: "Liveness probe" } },
+        "/ready": { get: { summary: "Database readiness probe" } },
+        "/api/auth/signup": { post: { summary: "Public customer registration (client role only)" } },
+        "/api/auth/signin": { post: { summary: "Sign in with email/username and password" } },
+        "/api/auth/signout": { post: { summary: "Revoke active session" } },
+        "/api/team-members": { get: { summary: "List team members (admin.manage)" }, post: { summary: "Create staff account (admin.manage)" } },
+        "/api/invitations/staff": { post: { summary: "Issue single-use staff invitation (admin.manage)" } },
+        "/api/invitations/accept": { post: { summary: "Accept staff invitation token" } },
+        "/api/inquiries": { post: { summary: "Submit public project inquiry" } },
+        "/api/team/inquiries": { get: { summary: "List inquiries (inquiry.view)" } },
+        "/api/team/projects": { get: { summary: "List internal projects with pagination (project.view)" }, post: { summary: "Create private project (project.create)" } },
+        "/api/team/projects/{id}/publish": { post: { summary: "Publish approved project (project.publish)" } },
+        "/api/public/projects": { get: { summary: "List approved published projects" } },
+      },
+    });
+  });
 
   // Public auth
   router.post("/api/auth/signup", authCtrl.signup);

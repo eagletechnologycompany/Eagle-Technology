@@ -18,11 +18,16 @@ export function sendSuccess<T>(
   status = 200,
   meta: Record<string, unknown> = {}
 ) {
+  const requestId = res.getHeader("X-Request-Id");
   const body: ApiEnvelope<T> = {
     success: true,
     data,
     error: null,
-    meta: { timestamp: new Date().toISOString(), ...meta },
+    meta: {
+      timestamp: new Date().toISOString(),
+      ...(requestId ? { requestId: String(requestId) } : {}),
+      ...meta,
+    },
   };
   return res.status(status).json(body);
 }
@@ -34,11 +39,15 @@ export function sendError(
   message: string,
   details?: unknown
 ) {
+  const requestId = res.getHeader("X-Request-Id");
   const body: ApiEnvelope<null> = {
     success: false,
     data: null,
     error: details !== undefined ? { code, message, details } : { code, message },
-    meta: { timestamp: new Date().toISOString() },
+    meta: {
+      timestamp: new Date().toISOString(),
+      ...(requestId ? { requestId: String(requestId) } : {}),
+    },
   };
   return res.status(status).json(body);
 }
