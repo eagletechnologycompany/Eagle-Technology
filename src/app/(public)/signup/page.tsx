@@ -27,7 +27,7 @@ export default function SignUpPage() {
           </Link>
           <div className="text-xs text-[var(--color-muted-brown)] whitespace-nowrap shrink-0">
             Already have an account?{" "}
-            <Link href="/login" className="font-semibold text-[var(--color-brown-gold)] hover:underline">
+            <Link href="/signin" className="font-semibold text-[var(--color-brown-gold)] hover:underline">
               Sign In
             </Link>
           </div>

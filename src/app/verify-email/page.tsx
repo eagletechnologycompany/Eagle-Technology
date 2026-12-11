@@ -9,22 +9,26 @@ import { EagleLogo } from "@/components/ui/EagleLogo";
 function VerifyEmailContent() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token") ?? "";
-  const [status, setStatus] = useState<"verifying" | "success" | "error">("verifying");
-  const [message, setMessage] = useState("Verifying your email address...");
+  const [status, setStatus] = useState<"verifying" | "success" | "error">(
+    token ? "verifying" : "error"
+  );
+  const [message, setMessage] = useState(
+    token ? "Verifying your email address..." : "Missing verification token."
+  );
 
   useEffect(() => {
     if (!token) {
-      setStatus("error");
-      setMessage("Missing verification token.");
       return;
     }
 
+    let cancelled = false;
     fetch("/api/auth/verify-email", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token }),
     })
       .then(async (res) => {
+        if (cancelled) return;
         const data = await res.json();
         if (!res.ok || !data.ok) {
           setStatus("error");
@@ -35,9 +39,14 @@ function VerifyEmailContent() {
         setMessage("Your email address has been verified.");
       })
       .catch(() => {
+        if (cancelled) return;
         setStatus("error");
         setMessage("Unable to verify email right now.");
       });
+
+    return () => {
+      cancelled = true;
+    };
   }, [token]);
 
   return (
