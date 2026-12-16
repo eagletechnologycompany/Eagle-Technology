@@ -1,10 +1,20 @@
-export type RoleId = "ceo" | "frontend" | "backend" | "design" | "ai_automation" | "client";
+export type RoleId =
+  | "ceo"
+  | "frontend"
+  | "backend"
+  | "fullstack"
+  | "design"
+  | "ai_automation"
+  | "admin"
+  | "client";
 
 export const PERMISSIONS = [
   "project.view",
   "project.create",
   "project.edit",
   "project.archive",
+  "project.publish",
+  "project.delete",
   "task.view",
   "task.create",
   "task.assign",
@@ -19,8 +29,11 @@ export const PERMISSIONS = [
   "team.view",
   "goal.create",
   "goal.edit",
+  "inquiry.view",
+  "inquiry.manage",
   "audit.view",
   "settings.manage",
+  "admin.manage",
   "portal.view",
   "portal.deliverables",
   "portal.requests",
@@ -109,6 +122,20 @@ export const ROLE_DEFINITIONS: Record<RoleId, RoleDefinition> = {
     ],
     permissions: [...CONTRIBUTOR_PERMISSIONS],
   },
+  fullstack: {
+    id: "fullstack",
+    title: "Full-Stack Developer",
+    shortTitle: "Full-Stack Dev",
+    username: "fullstack",
+    placeholderLabel: "Role Profile · Full-Stack Developer (Name Pending)",
+    responsibilities: [
+      "End-to-end feature delivery",
+      "Frontend and backend integration",
+      "API contracts and data modeling",
+      "Testing and deployment support",
+    ],
+    permissions: [...CONTRIBUTOR_PERMISSIONS],
+  },
   design: {
     id: "design",
     title: "Graphic Designer & Video Editor",
@@ -145,6 +172,20 @@ export const ROLE_DEFINITIONS: Record<RoleId, RoleDefinition> = {
     ],
     permissions: [...CONTRIBUTOR_PERMISSIONS],
   },
+  admin: {
+    id: "admin",
+    title: "Platform Administrator",
+    shortTitle: "Administrator",
+    username: "admin",
+    placeholderLabel: "Role Profile · Platform Administrator (Name Pending)",
+    responsibilities: [
+      "User and role governance",
+      "Permission and invitation administration",
+      "Security audit log review",
+      "System health and operational configuration",
+    ],
+    permissions: [...PERMISSIONS],
+  },
   client: {
     id: "client",
     title: "Registered Customer & Project Participant",
@@ -176,6 +217,25 @@ export const FOUNDER_ROLE_IDS: RoleId[] = [
   "design",
   "ai_automation",
 ];
+
+export const INTERNAL_ROLE_IDS: RoleId[] = [
+  "ceo",
+  "frontend",
+  "backend",
+  "fullstack",
+  "design",
+  "ai_automation",
+  "admin",
+];
+
+export const PUBLICATION_STATUSES = [
+  "draft",
+  "in_review",
+  "approved",
+  "published",
+  "archived",
+] as const;
+export type PublicationStatus = (typeof PUBLICATION_STATUSES)[number];
 
 export const ROLE_LIST: RoleDefinition[] = Object.values(ROLE_DEFINITIONS);
 

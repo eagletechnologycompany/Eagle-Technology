@@ -35,12 +35,11 @@ export async function POST(request: Request) {
 
   if (
     typeof fullName !== "string" ||
-    typeof organization !== "string" ||
     typeof email !== "string" ||
     typeof password !== "string"
   ) {
     return NextResponse.json(
-      { ok: false, error: "Full name, organization, email, and password are required." },
+      { ok: false, error: "Full name, email, and password are required." },
       { status: 400 }
     );
   }
@@ -67,7 +66,7 @@ export async function POST(request: Request) {
   const userAgent = request.headers.get("user-agent") ?? "";
   const result = registerClientAccount({
     fullName,
-    organization,
+    organization: typeof organization === "string" ? organization : "",
     email,
     password,
     useCase: typeof useCase === "string" ? useCase : undefined,

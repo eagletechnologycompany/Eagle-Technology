@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function SignUpPage() {
   return (
-    <main className="min-h-screen bg-[var(--color-warm-off-white)] py-12 md:py-20">
+    <div className="min-h-screen bg-[var(--color-warm-off-white)] py-12 md:py-20">
       <div className="section-padding mx-auto max-w-7xl">
         {/* Navigation Bar */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
@@ -27,7 +27,7 @@ export default function SignUpPage() {
           </Link>
           <div className="text-xs text-[var(--color-muted-brown)] whitespace-nowrap shrink-0">
             Already have an account?{" "}
-            <Link href="/login" className="font-semibold text-[var(--color-brown-gold)] hover:underline">
+            <Link href="/signin" className="font-semibold text-[var(--color-brown-gold)] hover:underline">
               Sign In
             </Link>
           </div>
@@ -121,6 +121,6 @@ export default function SignUpPage() {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

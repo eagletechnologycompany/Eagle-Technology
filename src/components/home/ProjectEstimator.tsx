@@ -105,36 +105,30 @@ export function ProjectEstimator() {
         <div className="space-y-6 lg:col-span-7">
           {/* 1. Capability Area */}
           <div>
-            <label className="block text-xs font-bold text-[var(--color-dark-brown)] uppercase tracking-wider mb-2.5">
+            <label
+              htmlFor="capabilityPillar"
+              className="block text-xs font-bold text-[var(--color-dark-brown)] uppercase tracking-wider mb-2"
+            >
               1. Choose Capability Pillar
             </label>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {CAPABILITY_OPTIONS.map((cap) => {
-                const isSelected = selectedService.id === cap.id;
-                return (
-                  <button
-                    key={cap.id}
-                    type="button"
-                    onClick={() => setSelectedService(cap)}
-                    className={`rounded-xl border p-3.5 text-left transition-all ${
-                      isSelected
-                        ? "border-[var(--color-brown-gold)] bg-[var(--color-pale-gold)]/40 shadow-xs"
-                        : "border-[var(--color-soft-sand)] bg-[var(--color-warm-off-white)] hover:border-[var(--color-muted-brown)]/40 hover:bg-white"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[var(--color-dark-brown)]">
-                        {cap.name}
-                      </span>
-                      {isSelected && <CheckCircle2 className="h-4 w-4 text-[var(--color-brown-gold)]" />}
-                    </div>
-                    <p className="mt-1 text-[11px] text-[var(--color-muted-brown)] leading-snug">
-                      {cap.desc}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
+            <select
+              id="capabilityPillar"
+              value={selectedService.id}
+              onChange={(e) => {
+                const found = CAPABILITY_OPTIONS.find((c) => c.id === e.target.value);
+                if (found) setSelectedService(found);
+              }}
+              className="w-full rounded-xl border border-[var(--color-soft-sand)] bg-[var(--color-warm-off-white)] px-4 py-3 text-sm font-semibold text-[var(--color-dark-brown)] focus:border-[var(--color-brown-gold)] focus:bg-white focus:outline-none"
+            >
+              {CAPABILITY_OPTIONS.map((cap) => (
+                <option key={cap.id} value={cap.id}>
+                  {cap.name}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1.5 text-xs text-[var(--color-muted-brown)]">
+              {selectedService.desc}
+            </p>
           </div>
 
           {/* 2. Project Scope Tier */}

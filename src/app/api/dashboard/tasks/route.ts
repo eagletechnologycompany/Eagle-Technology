@@ -5,7 +5,7 @@ import {
   TASK_TYPES,
 } from "@/lib/dashboard-constants";
 import { getDb } from "@/server/db/client";
-import { hasPermission, requireApiAuth } from "@/server/auth/session";
+import { hasPermission, requireFounderApiAuth } from "@/server/auth/session";
 import { generateId } from "@/server/auth/crypto";
 import {
   createNotification,
@@ -14,7 +14,7 @@ import {
 } from "@/server/auth/audit";
 
 export async function GET(request: Request) {
-  const auth = await requireApiAuth("task.view");
+  const auth = await requireFounderApiAuth("task.view");
   if (!auth.ok) return auth.response;
 
   const { searchParams } = new URL(request.url);
@@ -83,7 +83,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireApiAuth("task.create");
+  const auth = await requireFounderApiAuth("task.create");
   if (!auth.ok) return auth.response;
 
   let body: Record<string, unknown>;

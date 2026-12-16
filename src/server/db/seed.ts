@@ -22,67 +22,76 @@ function getBootstrapPassword(roleId: string): string {
   return "EagleFounders!2026";
 }
 
+function syncRolesAndPermissions(db: DatabaseSync, now: string): void {
+  const insertPerm = db.prepare(
+    "INSERT OR IGNORE INTO permissions (id, description) VALUES (?, ?)"
+  );
+  for (const perm of PERMISSIONS) {
+    insertPerm.run(perm, `Permission to ${perm.replace(".", " ")}`);
+  }
+
+  const insertRole = db.prepare(
+    "INSERT OR IGNORE INTO roles (id, title, short_title, description, created_at) VALUES (?, ?, ?, ?, ?)"
+  );
+  const insertRolePerm = db.prepare(
+    "INSERT OR IGNORE INTO role_permissions (role_id, permission_id) VALUES (?, ?)"
+  );
+  const insertUserIfMissing = db.prepare(
+    "INSERT OR IGNORE INTO users (id, username, role_id, display_label, password_hash, is_active, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?)"
+  );
+  const insertProfileIfMissing = db.prepare(
+    "INSERT OR IGNORE INTO team_member_profiles (user_id, role_id, placeholder_name, responsibilities_json, capacity_note, updated_at) VALUES (?, ?, ?, ?, ?, ?)"
+  );
+
+  for (const role of ROLE_LIST) {
+    insertRole.run(
+      role.id,
+      role.title,
+      role.shortTitle,
+      `Official Eagle Technology role: ${role.title}`,
+      now
+    );
+    for (const perm of role.permissions) {
+      insertRolePerm.run(role.id, perm);
+    }
+
+    const userId = `usr_${role.id}`;
+    const existingByUsername = db
+      .prepare("SELECT id FROM users WHERE lower(username) = ?")
+      .get(role.username.toLowerCase());
+    if (!existingByUsername) {
+      insertUserIfMissing.run(
+        userId,
+        role.username,
+        role.id,
+        role.title,
+        hashPassword(getBootstrapPassword(role.id)),
+        now,
+        now
+      );
+      insertProfileIfMissing.run(
+        userId,
+        role.id,
+        role.placeholderLabel,
+        JSON.stringify(role.responsibilities),
+        "Role-based profile — replace placeholder name once confirmed.",
+        now
+      );
+    }
+  }
+}
+
 export function seedDatabaseIfNeeded(db: DatabaseSync): void {
-  const existingUsers = db
-    .prepare("SELECT COUNT(*) as count FROM users")
+  const now = new Date().toISOString();
+  syncRolesAndPermissions(db, now);
+
+  const existingProjects = db
+    .prepare("SELECT COUNT(*) as count FROM projects")
     .get() as { count: number };
 
-  const now = new Date().toISOString();
-
-  if (existingUsers.count === 0) {
+  if (existingProjects.count === 0) {
     db.exec("BEGIN;");
     try {
-      const insertPerm = db.prepare(
-        "INSERT OR IGNORE INTO permissions (id, description) VALUES (?, ?)"
-      );
-      for (const perm of PERMISSIONS) {
-        insertPerm.run(perm, `Permission to ${perm.replace(".", " ")}`);
-      }
-
-      const insertRole = db.prepare(
-        "INSERT OR IGNORE INTO roles (id, title, short_title, description, created_at) VALUES (?, ?, ?, ?, ?)"
-      );
-      const insertRolePerm = db.prepare(
-        "INSERT OR IGNORE INTO role_permissions (role_id, permission_id) VALUES (?, ?)"
-      );
-      const insertUser = db.prepare(
-        "INSERT INTO users (id, username, role_id, display_label, password_hash, is_active, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?)"
-      );
-      const insertProfile = db.prepare(
-        "INSERT INTO team_member_profiles (user_id, role_id, placeholder_name, responsibilities_json, capacity_note, updated_at) VALUES (?, ?, ?, ?, ?, ?)"
-      );
-
-      for (const role of ROLE_LIST) {
-        insertRole.run(
-          role.id,
-          role.title,
-          role.shortTitle,
-          `Official Eagle Technology founding role: ${role.title}`,
-          now
-        );
-        for (const perm of role.permissions) {
-          insertRolePerm.run(role.id, perm);
-        }
-
-        const userId = `usr_${role.id}`;
-        insertUser.run(
-          userId,
-          role.username,
-          role.id,
-          role.title,
-          hashPassword(getBootstrapPassword(role.id)),
-          now,
-          now
-        );
-        insertProfile.run(
-          userId,
-          role.id,
-          role.placeholderLabel,
-          JSON.stringify(role.responsibilities),
-          "Role-based profile — replace placeholder name once confirmed.",
-          now
-        );
-      }
 
       // Seed workspace settings
       db.prepare(

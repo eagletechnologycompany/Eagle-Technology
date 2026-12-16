@@ -34,14 +34,25 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    const { deliverableId, action, reviewNotes } = body;
+    const { deliverableId, action, reviewNotes } = body as {
+      deliverableId?: unknown;
+      action?: unknown;
+      reviewNotes?: unknown;
+    };
 
-    if (!deliverableId || !action || !["approve", "request_revision"].includes(action)) {
+    if (
+      typeof deliverableId !== "string" ||
+      !deliverableId.trim() ||
+      typeof action !== "string" ||
+      !["approve", "request_revision"].includes(action)
+    ) {
       return NextResponse.json(
         { ok: false, error: "Invalid action or deliverable identifier." },
         { status: 400 }
       );
     }
+
+    const safeNotes = typeof reviewNotes === "string" ? reviewNotes.trim().slice(0, 2000) : "";
 
     const db = getDb();
     const now = new Date().toISOString();
@@ -53,7 +64,7 @@ export async function POST(req: Request) {
          SET status = ?, review_notes = ?, reviewed_at = ?, updated_at = ?
          WHERE id = ?`
       )
-      .run(newStatus, reviewNotes || "", now, now, deliverableId);
+      .run(newStatus, safeNotes, now, now, deliverableId);
 
     if (result.changes === 0) {
       return NextResponse.json(
@@ -69,13 +80,13 @@ export async function POST(req: Request) {
       targetType: "client_deliverable",
       targetId: deliverableId,
       status: "success",
-      details: { reviewNotes },
+      details: { reviewNotes: safeNotes },
     });
 
     return NextResponse.json({ ok: true, status: newStatus, reviewedAt: now });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      { ok: false, error: (error as Error).message },
+      { ok: false, error: "Unable to process deliverable review." },
       { status: 500 }
     );
   }

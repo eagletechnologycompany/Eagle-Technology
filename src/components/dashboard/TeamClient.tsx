@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, Users } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Copy, KeyRound, MailPlus, Trash2, Users } from "lucide-react";
 import { StatusBadge } from "./StatusBadge";
 import { EmptyState, ErrorState, LoadingState } from "./DashboardStates";
 
@@ -51,7 +51,13 @@ interface CheckInRow {
   updated_at: string;
 }
 
-export function TeamClient({ currentUserId }: { currentUserId: string }) {
+export function TeamClient({
+  currentUserId,
+  canManageInvites = false,
+}: {
+  currentUserId: string;
+  canManageInvites?: boolean;
+}) {
   const [weekStart, setWeekStart] = useState("");
   const [workload, setWorkload] = useState<WorkloadMember[]>([]);
   const [checkIns, setCheckIns] = useState<CheckInRow[]>([]);
@@ -69,6 +75,27 @@ export function TeamClient({ currentUserId }: { currentUserId: string }) {
   const [importantUpdate, setImportantUpdate] = useState("");
   const [confidenceLevel, setConfidenceLevel] = useState("Steady");
   const [submitting, setSubmitting] = useState(false);
+
+  // Staff invitations state (CEO-only)
+  const [invitations, setInvitations] = useState<
+    Array<{
+      id: string;
+      recipient_email: string;
+      role_id: string;
+      role_title: string;
+      expires_at: string;
+      used_at: string | null;
+      revoked_at: string | null;
+      created_at: string;
+    }>
+  >([]);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState("frontend");
+  const [creatingInvite, setCreatingInvite] = useState(false);
+  const [createdInviteLink, setCreatedInviteLink] = useState("");
+  const [inviteError, setInviteError] = useState("");
+  const [copiedInvite, setCopiedInvite] = useState(false);
+  const [nowMs] = useState(() => Date.now());
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -140,6 +167,82 @@ export function TeamClient({ currentUserId }: { currentUserId: string }) {
       cancelled = true;
     };
   }, [currentUserId]);
+
+  const refreshInvitations = useCallback(async () => {
+    if (!canManageInvites) return;
+    try {
+      const res = await fetch("/api/dashboard/invitations");
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        setInvitations(data.invitations ?? []);
+      }
+    } catch {
+      // ignore
+    }
+  }, [canManageInvites]);
+
+  useEffect(() => {
+    if (!canManageInvites) return;
+    let cancelled = false;
+    fetch("/api/dashboard/invitations")
+      .then((res) => res.json())
+      .then((data) => {
+        if (!cancelled && data.ok) {
+          setInvitations(data.invitations ?? []);
+        }
+      })
+      .catch(() => {
+        // ignore
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [canManageInvites]);
+
+  async function handleCreateInvite(e: React.FormEvent) {
+    e.preventDefault();
+    setInviteError("");
+    setCreatedInviteLink("");
+    setCreatingInvite(true);
+    try {
+      const res = await fetch("/api/dashboard/invitations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ recipientEmail: inviteEmail, roleId: inviteRole }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setInviteError(data.error || "Unable to create invitation.");
+      } else {
+        const fullUrl =
+          typeof window !== "undefined"
+            ? `${window.location.origin}${data.invitePath}`
+            : data.invitePath;
+        setCreatedInviteLink(fullUrl);
+        setInviteEmail("");
+        await refreshInvitations();
+      }
+    } catch {
+      setInviteError("Network error while creating invitation.");
+    } finally {
+      setCreatingInvite(false);
+    }
+  }
+
+  async function handleRevokeInvite(id: string) {
+    try {
+      const res = await fetch("/api/dashboard/invitations", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      if (res.ok) {
+        await refreshInvitations();
+      }
+    } catch {
+      // ignore
+    }
+  }
 
   async function handleSubmitCheckIn(e: React.FormEvent) {
     e.preventDefault();
@@ -462,6 +565,119 @@ export function TeamClient({ currentUserId }: { currentUserId: string }) {
           )}
         </div>
       </section>
+
+      {canManageInvites && (
+        <section className="rounded-2xl border border-[var(--color-soft-sand)] bg-white p-6">
+          <div className="flex items-center gap-2 mb-2">
+            <KeyRound className="h-5 w-5 text-[var(--color-brown-gold)]" />
+            <h3 className="text-lg font-bold text-[var(--color-dark-brown)]">
+              Staff &amp; Founder Invitations (CEO Only)
+            </h3>
+          </div>
+          <p className="text-xs text-[var(--color-muted-brown)] mb-5">
+            Generate single-use cryptographic invitation links for internal staff or founding roles. Public registration at /signup only creates client accounts.
+          </p>
+
+          {inviteError && (
+            <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700">
+              {inviteError}
+            </div>
+          )}
+
+          {createdInviteLink && (
+            <div className="mb-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs">
+              <p className="font-bold text-amber-900">Single-Use Invitation Link Generated</p>
+              <p className="mt-0.5 text-[11px] text-amber-800">
+                Share this link securely with the recipient. It will not be shown again.
+              </p>
+              <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-white p-2.5 font-mono text-[11px] text-[var(--color-dark-brown)]">
+                <span className="truncate">{createdInviteLink}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(createdInviteLink);
+                    setCopiedInvite(true);
+                    setTimeout(() => setCopiedInvite(false), 2000);
+                  }}
+                  className="inline-flex shrink-0 items-center gap-1 rounded bg-[var(--color-pale-gold)] px-2.5 py-1 font-semibold text-[var(--color-dark-brown)] hover:bg-[var(--color-soft-sand)]"
+                >
+                  <Copy className="h-3 w-3" />
+                  {copiedInvite ? "Copied" : "Copy Link"}
+                </button>
+              </div>
+            </div>
+          )}
+
+          <form onSubmit={handleCreateInvite} className="grid grid-cols-1 gap-3 sm:grid-cols-12 mb-6">
+            <input
+              type="email"
+              required
+              value={inviteEmail}
+              onChange={(e) => setInviteEmail(e.target.value)}
+              placeholder="staff.member@eagletechnology.et"
+              className="sm:col-span-5 rounded-xl border border-[var(--color-soft-sand)] bg-[var(--color-warm-off-white)] px-3.5 py-2.5 text-xs text-[var(--color-dark-brown)] focus:border-[var(--color-brown-gold)] focus:outline-none"
+            />
+            <select
+              value={inviteRole}
+              onChange={(e) => setInviteRole(e.target.value)}
+              className="sm:col-span-4 rounded-xl border border-[var(--color-soft-sand)] bg-[var(--color-warm-off-white)] px-3.5 py-2.5 text-xs text-[var(--color-dark-brown)] focus:border-[var(--color-brown-gold)] focus:outline-none"
+            >
+              <option value="frontend">Frontend Developer</option>
+              <option value="backend">Backend Developer</option>
+              <option value="design">Graphic Designer &amp; Video Editor</option>
+              <option value="ai-automation">AI &amp; Automation Specialist</option>
+              <option value="ceo">Founder &amp; CEO</option>
+            </select>
+            <button
+              type="submit"
+              disabled={creatingInvite}
+              className="sm:col-span-3 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--color-brown-gold)] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-60"
+            >
+              <MailPlus className="h-3.5 w-3.5" />
+              {creatingInvite ? "Issuing..." : "Issue Invite"}
+            </button>
+          </form>
+
+          {invitations.length > 0 && (
+            <div className="divide-y divide-[var(--color-soft-sand)] border-t border-[var(--color-soft-sand)]">
+              {invitations.map((inv) => {
+                const statusLabel = inv.revoked_at
+                  ? "Revoked"
+                  : inv.used_at
+                    ? "Accepted"
+                    : new Date(inv.expires_at).getTime() < nowMs
+                      ? "Expired"
+                      : "Pending";
+                return (
+                  <div key={inv.id} className="py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div>
+                      <span className="font-semibold text-[var(--color-dark-brown)]">
+                        {inv.recipient_email}
+                      </span>{" "}
+                      <span className="text-[var(--color-muted-brown)]">· {inv.role_title}</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="rounded-full bg-[var(--color-pale-gold)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-dark-brown)]">
+                        {statusLabel}
+                      </span>
+                      {statusLabel === "Pending" && (
+                        <button
+                          type="button"
+                          onClick={() => handleRevokeInvite(inv.id)}
+                          className="inline-flex items-center gap-1 rounded border border-red-200 bg-red-50 px-2 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-100"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                          Revoke
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

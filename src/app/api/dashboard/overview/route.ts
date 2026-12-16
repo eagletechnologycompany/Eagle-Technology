@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db/client";
-import { requireApiAuth } from "@/server/auth/session";
+import { requireFounderApiAuth } from "@/server/auth/session";
 import { getOverviewData } from "@/server/dashboard/queries";
 
 export async function GET() {
-  const auth = await requireApiAuth();
+  const auth = await requireFounderApiAuth();
   if (!auth.ok) return auth.response;
 
   const db = getDb();

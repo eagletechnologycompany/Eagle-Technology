@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { validateContactPayload } from "@/lib/contact-validation";
+import { getDb } from "@/server/db/client";
+import { SqliteInquiryRepository } from "@/server/repositories/inquiry-repository";
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -47,6 +49,22 @@ export async function POST(request: Request) {
     );
   }
 
+  const repo = new SqliteInquiryRepository(getDb());
+  const saved = repo.create({
+    fullName: sanitized.fullName,
+    organization: sanitized.organization,
+    email: sanitized.email,
+    phone: sanitized.phone,
+    subject: sanitized.subject,
+    service: sanitized.service,
+    currentProblem: sanitized.currentProblem,
+    desiredOutcome: sanitized.desiredOutcome,
+    timeline: sanitized.timeline,
+    budgetRange: sanitized.budgetRange,
+    description: sanitized.description,
+    referralSource: sanitized.referralSource,
+  });
+
   // NOTE: Official email transport (e.g. SMTP / Resend) will be wired via
   // environment variables once the founding team provisions the official domain.
   const isMailConfigured = Boolean(process.env.CONTACT_RECIPIENT_EMAIL);
@@ -56,11 +74,12 @@ export async function POST(request: Request) {
       ok: true,
       mode: isMailConfigured ? "configured" : "preview-placeholder",
       inquiry: {
+        id: saved.id,
         fullName: sanitized.fullName,
         organization: sanitized.organization,
         service: sanitized.service,
         subject: sanitized.subject,
-        receivedAt: new Date().toISOString(),
+        receivedAt: saved.created_at,
       },
       message: isMailConfigured
         ? "Thank you. Your inquiry has been received by the Eagle Technology team."

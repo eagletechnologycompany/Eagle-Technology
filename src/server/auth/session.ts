@@ -133,7 +133,7 @@ export function authenticateFounderCredentials(
 
 export function registerClientAccount(params: {
   fullName: string;
-  organization: string;
+  organization?: string;
   email: string;
   password: string;
   useCase?: string;
@@ -142,14 +142,10 @@ export function registerClientAccount(params: {
   const db = getDb();
   const normalizedEmail = params.email.trim().toLowerCase();
   const trimmedName = params.fullName.trim();
-  const trimmedOrg = params.organization.trim();
+  const trimmedOrg = (params.organization ?? "").trim() || "Independent";
 
   if (!trimmedName || trimmedName.length < 2) {
     return { ok: false, reason: "Full name must be at least 2 characters long." };
-  }
-
-  if (!trimmedOrg || trimmedOrg.length < 2) {
-    return { ok: false, reason: "Organization or company name must be at least 2 characters long." };
   }
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -309,7 +305,7 @@ export async function requireFounderPage(
 ): Promise<AuthenticatedFounder> {
   const founder = await getCurrentFounder();
   if (!founder) {
-    redirect("/login?expired=1");
+    redirect("/signin");
   }
   if (founder.roleId === "client") {
     redirect("/portal");
@@ -325,7 +321,7 @@ export async function requirePortalPage(
 ): Promise<AuthenticatedFounder> {
   const user = await getCurrentFounder();
   if (!user) {
-    redirect("/login?expired=1");
+    redirect("/signin");
   }
   if (requiredPermission && !user.permissions.includes(requiredPermission)) {
     redirect("/unauthorized");
@@ -393,6 +389,37 @@ export async function requireApiAuth(
   }
 
   return { ok: true, founder };
+}
+
+export async function requireFounderApiAuth(
+  requiredPermission?: Permission
+): Promise<
+  | { ok: true; founder: AuthenticatedFounder }
+  | { ok: false; response: NextResponse }
+> {
+  const auth = await requireApiAuth(requiredPermission);
+  if (!auth.ok) return auth;
+
+  if (auth.founder.roleId === "client") {
+    const db = getDb();
+    logAudit(db, {
+      actorUserId: auth.founder.userId,
+      actorRole: auth.founder.roleId,
+      action: "auth.permission_denied",
+      targetType: "dashboard_api",
+      targetId: requiredPermission ?? "founder_only",
+      status: "denied",
+    });
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { ok: false, error: "Founder or internal staff access required." },
+        { status: 403 }
+      ),
+    };
+  }
+
+  return auth;
 }
 
 export function getSessionCookieOptions(expiresAt?: string) {

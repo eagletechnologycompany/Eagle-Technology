@@ -2,12 +2,13 @@ name: CI
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main, dev, "feat/**"]
   pull_request:
     branches: [main, dev]
 
 jobs:
-  validate:
+  frontend-and-app:
+    name: Next.js App Validation
     runs-on: ubuntu-latest
 
     steps:
@@ -29,8 +30,36 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Run tests
+      - name: Run unit & integration tests
         run: npm test
 
       - name: Build production app
+        run: npm run build
+
+  express-backend:
+    name: Express Backend Validation
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install backend dependencies
+        run: npm install
+
+      - name: Backend typecheck
+        run: npm run typecheck
+
+      - name: Backend API & RBAC tests
+        run: npm test
+
+      - name: Build Express backend
         run: npm run build

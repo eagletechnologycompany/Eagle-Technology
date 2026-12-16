@@ -126,6 +126,50 @@ export default async function DashboardOverviewPage() {
         </div>
       </section>
 
+      {/* Role-Specific Workspace Focus */}
+      <section className="rounded-2xl border border-[var(--color-brown-gold)]/30 bg-[var(--color-pale-gold)]/35 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-semibold tracking-wider text-[var(--color-brown-gold)] uppercase">
+              Role Workspace · {founder.shortTitle}
+            </p>
+            <p className="mt-1 text-xs text-[var(--color-dark-brown)]">
+              {founder.roleId === "ceo"
+                ? "Executive oversight: review incoming project inquiries, approve decisions, manage staff invitations, and publish approved work."
+                : founder.roleId === "admin"
+                  ? "Governance oversight: manage team accounts, role permissions, invitations, and security audit logs."
+                  : founder.roleId === "frontend"
+                    ? "Frontend engineering focus: UI components, accessibility, responsive layout verification, and assigned project tasks."
+                    : founder.roleId === "backend"
+                      ? "Backend engineering focus: APIs, database migrations, authentication security, and assigned project tasks."
+                      : founder.roleId === "fullstack"
+                        ? "Full-stack engineering focus: end-to-end feature delivery, API integration, and assigned project milestones."
+                        : founder.roleId === "design"
+                          ? "Creative design focus: brand assets, UI mockups, visual deliverables, and media production tasks."
+                          : "AI & automation focus: workflow automation, intelligent integrations, evaluations, and technical notes."}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {founder.permissions.includes("inquiry.view") && (
+              <Link
+                href="/dashboard/inquiries"
+                className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-dark-brown)] border border-[var(--color-soft-sand)] hover:bg-[var(--color-warm-off-white)]"
+              >
+                Review Inquiries
+              </Link>
+            )}
+            {founder.permissions.includes("admin.manage") && (
+              <Link
+                href="/admin"
+                className="rounded-lg bg-[var(--color-dark-brown)] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
+              >
+                Open Admin Console
+              </Link>
+            )}
+          </div>
+        </div>
+      </section>
+
       {/* 6 Operational Summary Cards */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {cards.map((card) => {

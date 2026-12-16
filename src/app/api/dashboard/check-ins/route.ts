@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db/client";
-import { requireApiAuth } from "@/server/auth/session";
+import { requireFounderApiAuth } from "@/server/auth/session";
 import { generateId } from "@/server/auth/crypto";
 import { createNotification, logActivity } from "@/server/auth/audit";
 import { getCurrentWeekStartIso, getTeamMembers } from "@/server/dashboard/queries";
 
 export async function GET() {
-  const auth = await requireApiAuth("team.view");
+  const auth = await requireFounderApiAuth("team.view");
   if (!auth.ok) return auth.response;
 
   const db = getDb();
@@ -79,7 +79,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireApiAuth("team.view");
+  const auth = await requireFounderApiAuth("team.view");
   if (!auth.ok) return auth.response;
 
   let body: Record<string, unknown>;

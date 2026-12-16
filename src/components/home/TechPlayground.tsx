@@ -237,19 +237,19 @@ export function TechPlayground() {
 
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Left Column: Code Editor Terminal */}
-        <div className="lg:col-span-7 flex flex-col">
+        <div className="lg:col-span-7 flex flex-col min-w-0">
           {/* Editor Tab Bar */}
-          <div className="flex items-center justify-between rounded-t-xl border border-b-0 border-[var(--color-muted-brown)]/30 bg-black/40 px-4 py-2.5">
-            <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-red-500/80" />
-              <span className="h-2.5 w-2.5 rounded-full bg-amber-500/80" />
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/80" />
-              <span className="ml-2 text-xs font-mono text-[var(--color-soft-sand)]/60">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-xl border border-b-0 border-[var(--color-muted-brown)]/30 bg-black/40 px-4 py-2.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-red-500/80" />
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-500/80" />
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500/80" />
+              <span className="ml-2 truncate text-xs font-mono text-[var(--color-soft-sand)]/60">
                 {CODE_EXAMPLES[activeTab].filename}
               </span>
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex max-w-full items-center gap-1 overflow-x-auto">
               {(
                 [
                   { id: "typescript", label: "TypeScript" },

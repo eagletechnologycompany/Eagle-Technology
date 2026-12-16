@@ -15,10 +15,12 @@ import {
 
 const PORTAL_LINKS = [
   { href: "/portal", label: "Overview", icon: FolderKanban, exact: true },
-  { href: "/portal/deliverables", label: "Deliverables & Review", icon: FileCheck },
-  { href: "/portal/requests", label: "Requests & Inquiries", icon: MessageSquarePlus },
-  { href: "/portal/developer", label: "Developer Sandbox", icon: Code2 },
-  { href: "/portal/billing", label: "Milestones & Billing", icon: ReceiptText },
+  { href: "/portal/projects", label: "Projects", icon: FolderKanban },
+  { href: "/portal/deliverables", label: "Deliverables", icon: FileCheck },
+  { href: "/portal/requests", label: "Requests", icon: MessageSquarePlus },
+  { href: "/portal/files", label: "Files", icon: ReceiptText },
+  { href: "/portal/developer", label: "Developer", icon: Code2 },
+  { href: "/portal/account", label: "Account", icon: ReceiptText },
 ];
 
 export function PortalNavLinks() {

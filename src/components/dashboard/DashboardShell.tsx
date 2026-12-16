@@ -24,6 +24,8 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ChevronDown,
+  Inbox,
+  Shield,
 } from "lucide-react";
 import { EagleLogoMark } from "@/components/ui/EagleLogo";
 import type { Permission, RoleId } from "@/lib/dashboard-constants";
@@ -62,6 +64,7 @@ const NAV_ITEMS = [
   { href: "/dashboard/my-tasks", label: "My Tasks", icon: CheckSquare },
   { href: "/dashboard/tasks", label: "All Tasks", icon: ListTodo },
   { href: "/dashboard/projects", label: "Projects", icon: FolderKanban },
+  { href: "/dashboard/inquiries", label: "Inquiries", icon: Inbox, permission: "inquiry.view" as Permission },
   { href: "/dashboard/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/dashboard/team", label: "Team", icon: Users },
   { href: "/dashboard/goals", label: "Goals", icon: Target },
@@ -69,6 +72,7 @@ const NAV_ITEMS = [
   { href: "/dashboard/documents", label: "Documents", icon: FileText },
   { href: "/dashboard/activity", label: "Activity", icon: Activity },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
+  { href: "/admin", label: "Admin Console", icon: Shield, permission: "admin.manage" as Permission },
 ];
 
 function getPageTitle(pathname: string): string {
@@ -164,7 +168,9 @@ export function DashboardShell({
   function renderNavList(isMobile = false) {
     return (
       <nav className="flex-1 space-y-1 px-3 py-4 overflow-y-auto" aria-label="Dashboard navigation">
-        {NAV_ITEMS.map((item) => {
+        {NAV_ITEMS.filter(
+          (item) => !item.permission || founder.permissions.includes(item.permission)
+        ).map((item) => {
           const Icon = item.icon;
           const active = item.exact
             ? pathname === item.href
@@ -207,7 +213,7 @@ export function DashboardShell({
     <div className="flex min-h-screen bg-[var(--color-warm-off-white)] text-[var(--color-deep-brown)]">
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden lg:flex flex-col border-r border-[var(--color-dark-brown)] bg-[var(--color-deep-brown)] text-white transition-all duration-200 ${
+        className={`hidden lg:flex lg:sticky lg:top-0 lg:h-screen lg:shrink-0 flex-col border-r border-[var(--color-dark-brown)] bg-[var(--color-deep-brown)] text-white transition-all duration-200 ${
           collapsed ? "w-20" : "w-64"
         }`}
       >

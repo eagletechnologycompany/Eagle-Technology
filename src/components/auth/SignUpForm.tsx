@@ -65,18 +65,20 @@ export function SignUpForm() {
     e.preventDefault();
     setError("");
 
-    if (!agreedTerms) {
-      setError("Please accept the Terms of Service and Privacy Policy to proceed.");
-      return;
-    }
-
     if (password.length < 8) {
       setError("Password must be at least 8 characters long.");
+      document.getElementById("password")?.focus();
       return;
     }
 
     if (password !== confirmPassword) {
       setError("Passwords do not match. Please verify your password confirmation.");
+      document.getElementById("confirmPassword")?.focus();
+      return;
+    }
+
+    if (!agreedTerms) {
+      setError("Please accept the Terms of Service and Privacy Policy to proceed.");
       return;
     }
 
@@ -144,7 +146,7 @@ export function SignUpForm() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
+            <div className="flex flex-col justify-end">
               <label
                 htmlFor="fullName"
                 className="mb-1 block text-xs font-semibold text-[var(--color-dark-brown)] uppercase"
@@ -165,19 +167,18 @@ export function SignUpForm() {
               </div>
             </div>
 
-            <div>
+            <div className="flex flex-col justify-end">
               <label
                 htmlFor="organization"
                 className="mb-1 block text-xs font-semibold text-[var(--color-dark-brown)] uppercase"
               >
-                Organization / Company
+                Organization <span className="font-normal text-[var(--color-muted-brown)]">(Optional)</span>
               </label>
               <div className="relative">
                 <Building2 className="absolute top-3 left-3 h-4 w-4 text-[var(--color-muted-brown)]" />
                 <input
                   id="organization"
                   type="text"
-                  required
                   value={organization}
                   onChange={(e) => setOrganization(e.target.value)}
                   placeholder="e.g. Horizon Fintech"
@@ -390,7 +391,7 @@ export function SignUpForm() {
 
         <div className="mt-6 border-t border-[var(--color-soft-sand)] pt-5 text-center text-xs text-[var(--color-muted-brown)]">
           Already registered?{" "}
-          <Link href="/login" className="font-semibold text-[var(--color-brown-gold)] hover:underline">
+          <Link href="/signin" className="font-semibold text-[var(--color-brown-gold)] hover:underline">
             Sign In to Platform
           </Link>
         </div>

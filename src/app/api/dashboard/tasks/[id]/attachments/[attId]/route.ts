@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db/client";
-import { requireApiAuth } from "@/server/auth/session";
+import { requireFounderApiAuth } from "@/server/auth/session";
 import { readPrivateFile } from "@/server/documents/storage";
 
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string; attId: string }> }
 ) {
-  const auth = await requireApiAuth("task.view");
+  const auth = await requireFounderApiAuth("task.view");
   if (!auth.ok) return auth.response;
 
   const { id, attId } = await params;

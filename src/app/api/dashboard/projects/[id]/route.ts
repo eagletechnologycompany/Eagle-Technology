@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { PROJECT_PHASES, PROJECT_STATUSES } from "@/lib/dashboard-constants";
 import { getDb } from "@/server/db/client";
-import { hasPermission, requireApiAuth } from "@/server/auth/session";
+import { hasPermission, requireFounderApiAuth } from "@/server/auth/session";
 import { generateId } from "@/server/auth/crypto";
 import { logActivity, logAudit } from "@/server/auth/audit";
 import { canAccessProject } from "@/server/dashboard/queries";
@@ -11,7 +11,7 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireApiAuth("project.view");
+  const auth = await requireFounderApiAuth("project.view");
   if (!auth.ok) return auth.response;
 
   const { id } = await params;
@@ -128,7 +128,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireApiAuth("project.edit");
+  const auth = await requireFounderApiAuth("project.edit");
   if (!auth.ok) return auth.response;
 
   const { id } = await params;
@@ -223,7 +223,7 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireApiAuth("project.view");
+  const auth = await requireFounderApiAuth("project.view");
   if (!auth.ok) return auth.response;
 
   const { id } = await params;
@@ -314,4 +314,41 @@ export async function POST(
   }
 
   return NextResponse.json({ ok: false, error: "Unknown action kind." }, { status: 400 });
+}
+
+export async function DELETE(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const auth = await requireFounderApiAuth("project.delete");
+  if (!auth.ok) return auth.response;
+
+  const { id } = await params;
+  const db = getDb();
+  const existing = db
+    .prepare("SELECT id, name FROM projects WHERE id = ? AND deleted_at IS NULL")
+    .get(id) as { id: string; name: string } | undefined;
+
+  if (!existing) {
+    return NextResponse.json({ ok: false, error: "Project not found." }, { status: 404 });
+  }
+
+  const now = new Date().toISOString();
+  db.prepare(
+    `UPDATE projects
+     SET deleted_at = ?, is_public = 0, publication_status = 'archived', updated_by = ?, updated_at = ?
+     WHERE id = ?`
+  ).run(now, auth.founder.userId, now, id);
+
+  logAudit(db, {
+    actorUserId: auth.founder.userId,
+    actorRole: auth.founder.roleId,
+    action: "project.deleted",
+    targetType: "project",
+    targetId: id,
+    status: "success",
+    details: { name: existing.name },
+  });
+
+  return NextResponse.json({ ok: true });
 }

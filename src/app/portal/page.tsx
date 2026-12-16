@@ -81,16 +81,18 @@ export default async function PortalOverviewPage() {
   const approvedCount =
     deliverables.find((d) => d.status === "approved")?.count ?? 0;
 
-  // Fetch recent requests
+  // Fetch recent requests (scoped to the authenticated client unless internal staff)
+  const isClient = user.roleId === "client";
   const recentRequests = db
     .prepare(
       `SELECT r.*, p.name as project_name
        FROM client_requests r
        LEFT JOIN projects p ON p.id = r.project_id
+       ${isClient ? "WHERE r.client_user_id = ?" : ""}
        ORDER BY r.created_at DESC
        LIMIT 3`
     )
-    .all() as Array<{
+    .all(...(isClient ? [user.userId] : [])) as Array<{
     id: string;
     title: string;
     type: string;
