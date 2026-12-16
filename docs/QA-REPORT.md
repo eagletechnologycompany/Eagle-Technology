@@ -12,7 +12,7 @@
 | Frontend Typecheck | `npm run typecheck` | **PASSED (0 errors)** | Full Next.js + React + TypeScript codebase |
 | Frontend & Backend Lint | `npm run lint` | **PASSED (0 errors, 0 warnings)** | `eslint` across `src/` and `backend/src/` |
 | Root & Integration Tests | `npm test` | **PASSED (8 files, 32 tests)** | Auth, RBAC, signup, invitations, project publishing, contact, brand integrity, UI components |
-| Frontend Production Build | `npm run build` | **PASSED (73 routes)** | Offline Next.js 16.4.6 Turbopack build |
+| Frontend Production Build | `npm run build` | **PASSED (81 routes)** | Offline Next.js 16.4.6 Turbopack build |
 | Backend Typecheck | `cd backend && npm run typecheck` | **PASSED (0 errors)** | Express TypeScript API |
 | Backend API Tests | `cd backend && npm test` | **PASSED (1 file, 5 tests)** | Health/ready, customer-only signup, generic signin, staff invitations, project CRUD & publish |
 | Backend Build | `cd backend && npm run build` | **PASSED (0 errors)** | Compiled to `backend/dist/` |
