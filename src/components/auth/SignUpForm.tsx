@@ -146,7 +146,7 @@ export function SignUpForm() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
+            <div className="flex flex-col justify-end">
               <label
                 htmlFor="fullName"
                 className="mb-1 block text-xs font-semibold text-[var(--color-dark-brown)] uppercase"
@@ -167,12 +167,12 @@ export function SignUpForm() {
               </div>
             </div>
 
-            <div>
+            <div className="flex flex-col justify-end">
               <label
                 htmlFor="organization"
                 className="mb-1 block text-xs font-semibold text-[var(--color-dark-brown)] uppercase"
               >
-                Organization / Company <span className="font-normal text-[var(--color-muted-brown)]">(Optional)</span>
+                Organization <span className="font-normal text-[var(--color-muted-brown)]">(Optional)</span>
               </label>
               <div className="relative">
                 <Building2 className="absolute top-3 left-3 h-4 w-4 text-[var(--color-muted-brown)]" />

@@ -305,7 +305,7 @@ export async function requireFounderPage(
 ): Promise<AuthenticatedFounder> {
   const founder = await getCurrentFounder();
   if (!founder) {
-    redirect("/login?expired=1");
+    redirect("/signin");
   }
   if (founder.roleId === "client") {
     redirect("/portal");
@@ -321,7 +321,7 @@ export async function requirePortalPage(
 ): Promise<AuthenticatedFounder> {
   const user = await getCurrentFounder();
   if (!user) {
-    redirect("/login?expired=1");
+    redirect("/signin");
   }
   if (requiredPermission && !user.permissions.includes(requiredPermission)) {
     redirect("/unauthorized");
