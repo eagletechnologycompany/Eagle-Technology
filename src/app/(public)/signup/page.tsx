@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function SignUpPage() {
   return (
-    <main className="min-h-screen bg-[var(--color-warm-off-white)] py-12 md:py-20">
+    <div className="min-h-screen bg-[var(--color-warm-off-white)] py-12 md:py-20">
       <div className="section-padding mx-auto max-w-7xl">
         {/* Navigation Bar */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
@@ -121,6 +121,6 @@ export default function SignUpPage() {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

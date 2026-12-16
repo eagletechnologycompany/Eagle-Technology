@@ -391,7 +391,7 @@ export function SignUpForm() {
 
         <div className="mt-6 border-t border-[var(--color-soft-sand)] pt-5 text-center text-xs text-[var(--color-muted-brown)]">
           Already registered?{" "}
-          <Link href="/login" className="font-semibold text-[var(--color-brown-gold)] hover:underline">
+          <Link href="/signin" className="font-semibold text-[var(--color-brown-gold)] hover:underline">
             Sign In to Platform
           </Link>
         </div>
