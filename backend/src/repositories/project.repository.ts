@@ -321,4 +321,31 @@ export class ProjectRepository {
       .run(now, actorUserId, now, id);
     return Number(res.changes ?? 0) > 0;
   }
+
+  assignMember(projectId: string, userId: string, roleInProject = "contributor"): void {
+    this.db
+      .prepare(
+        `INSERT OR REPLACE INTO project_members (project_id, user_id, role_in_project, assigned_at)
+         VALUES (?, ?, ?, ?)`
+      )
+      .run(projectId, userId, roleInProject, new Date().toISOString());
+  }
+
+  removeMember(projectId: string, userId: string): boolean {
+    const res = this.db
+      .prepare("DELETE FROM project_members WHERE project_id = ? AND user_id = ?")
+      .run(projectId, userId);
+    return Number(res.changes ?? 0) > 0;
+  }
+
+  listMembers(projectId: string) {
+    return this.db
+      .prepare(
+        `SELECT pm.user_id as userId, pm.role_in_project as roleInProject, pm.assigned_at as assignedAt, u.display_label as displayLabel, u.role_id as roleId
+         FROM project_members pm
+         JOIN users u ON u.id = pm.user_id
+         WHERE pm.project_id = ?`
+      )
+      .all(projectId);
+  }
 }

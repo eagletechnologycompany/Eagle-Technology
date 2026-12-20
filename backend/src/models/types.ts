@@ -88,3 +88,34 @@ export interface StaffInvitationRecord {
   revokedAt: string | null;
   createdAt: string;
 }
+
+export interface TaskRecord {
+  id: string;
+  projectId: string | null;
+  title: string;
+  description: string;
+  assigneeId: string | null;
+  priority: "low" | "medium" | "high" | "critical";
+  status: "backlog" | "ready" | "in_progress" | "review" | "blocked" | "completed" | "archived";
+  dueDate: string | null;
+  blockerNote: string | null;
+  isCustomerVisible: boolean;
+  createdBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+export interface InsightRecord {
+  id: string;
+  title: string;
+  slug: string;
+  summary: string;
+  content: string;
+  publicationStatus: "draft" | "published" | "archived";
+  publishedAt: string | null;
+  createdBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}

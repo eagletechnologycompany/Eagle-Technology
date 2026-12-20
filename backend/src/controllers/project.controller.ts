@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import type { ProjectService } from "../services/project.service";
 import { sendError, sendSuccess } from "../utils/response";
-import { createProjectSchema, updateProjectSchema } from "../validators/schemas";
+import { createProjectSchema, projectMemberSchema, updateProjectSchema } from "../validators/schemas";
 
 export class ProjectController {
   constructor(private readonly projectService: ProjectService) {}
@@ -137,5 +137,36 @@ export class ProjectController {
       return sendError(res, 404, "NOT_FOUND", "Project not found.");
     }
     return sendSuccess(res, { deleted: true });
+  };
+
+  assignMember = (req: Request, res: Response) => {
+    const parsed = projectMemberSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return sendError(res, 422, "VALIDATION_ERROR", "Invalid project member payload.", parsed.error.flatten());
+    }
+    const members = this.projectService.assignMember(
+      String(req.params.id),
+      parsed.data.userId,
+      parsed.data.roleInProject,
+      req.auth!.userId,
+      req.auth!.roleId
+    );
+    if (!members) {
+      return sendError(res, 404, "NOT_FOUND", "Project not found.");
+    }
+    return sendSuccess(res, { members });
+  };
+
+  removeMember = (req: Request, res: Response) => {
+    const ok = this.projectService.removeMember(
+      String(req.params.id),
+      String(req.params.userId),
+      req.auth!.userId,
+      req.auth!.roleId
+    );
+    if (!ok) {
+      return sendError(res, 404, "NOT_FOUND", "Project member assignment not found.");
+    }
+    return sendSuccess(res, { removed: true });
   };
 }

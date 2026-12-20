@@ -76,3 +76,55 @@ export const createProjectSchema = z.object({
 export const updateProjectSchema = createProjectSchema.partial().extend({
   isFeatured: z.boolean().optional(),
 });
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().email("Please enter a valid email address."),
+});
+
+export const resetPasswordSchema = z
+  .object({
+    token: z.string().min(16),
+    password: z.string().min(8, "Password must be at least 8 characters."),
+    confirmPassword: z.string().optional(),
+  })
+  .refine((d) => d.confirmPassword === undefined || d.password === d.confirmPassword, {
+    message: "Passwords do not match.",
+    path: ["confirmPassword"],
+  });
+
+export const verifyEmailSchema = z.object({
+  token: z.string().min(16),
+});
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1),
+    newPassword: z.string().min(8, "New password must be at least 8 characters."),
+    confirmPassword: z.string().optional(),
+  })
+  .refine((d) => d.confirmPassword === undefined || d.newPassword === d.confirmPassword, {
+    message: "Passwords do not match.",
+    path: ["confirmPassword"],
+  });
+
+export const projectMemberSchema = z.object({
+  userId: z.string().trim().min(1),
+  roleInProject: z.string().trim().min(2).optional().default("contributor"),
+});
+
+export const createTaskSchema = z.object({
+  projectId: z.string().trim().nullable().optional(),
+  title: z.string().trim().min(2, "Task title is required."),
+  description: z.string().trim().optional().default(""),
+  assigneeId: z.string().trim().nullable().optional(),
+  priority: z.enum(["low", "medium", "high", "critical"]).optional().default("medium"),
+  status: z
+    .enum(["backlog", "ready", "in_progress", "review", "blocked", "completed", "archived"])
+    .optional()
+    .default("backlog"),
+  dueDate: z.string().trim().nullable().optional(),
+  blockerNote: z.string().trim().nullable().optional(),
+  isCustomerVisible: z.boolean().optional().default(false),
+});
+
+export const updateTaskSchema = createTaskSchema.partial();

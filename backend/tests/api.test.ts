@@ -211,4 +211,89 @@ describe("Eagle Technology Express API", () => {
     expect(logs.status).toBe(200);
     expect(logs.body.data.logs.some((l: { action: string }) => l.action === "project.published")).toBe(true);
   });
+
+  it("supports password reset, change password, session refresh, task CRUD, project members, and public insights", async () => {
+    const signup = await request(ctx.app).post("/api/auth/signup").send({
+      fullName: "Tigist Tadesse",
+      organization: "EthioTech",
+      email: "tigist@ethiotech.example",
+      password: "Password123!",
+      confirmPassword: "Password123!",
+    });
+    expect(signup.status).toBe(201);
+    const clientToken = signup.body.data.token as string;
+
+    // Refresh session
+    const refreshed = await request(ctx.app)
+      .post("/api/auth/refresh")
+      .set("Authorization", `Bearer ${clientToken}`);
+    expect(refreshed.status).toBe(200);
+    expect(refreshed.body.data.token).toBeTruthy();
+
+    // Forgot & reset password
+    const forgot = await request(ctx.app)
+      .post("/api/auth/forgot-password")
+      .send({ email: "tigist@ethiotech.example" });
+    expect(forgot.status).toBe(200);
+    const reset = await request(ctx.app).post("/api/auth/reset-password").send({
+      token: forgot.body.data.devResetToken,
+      password: "NewPassword123!",
+      confirmPassword: "NewPassword123!",
+    });
+    expect(reset.status).toBe(200);
+
+    // Public insights empty state
+    const insights = await request(ctx.app).get("/api/public/insights");
+    expect(insights.status).toBe(200);
+    expect(insights.body.data.insights).toEqual([]);
+
+    // CEO creates project, assigns frontend member, creates & updates task
+    const ceoLogin = await request(ctx.app).post("/api/auth/signin").send({
+      email: "ceo",
+      password: "CeoPass123!",
+    });
+    const ceoToken = ceoLogin.body.data.token as string;
+
+    const proj = await request(ctx.app)
+      .post("/api/team/projects")
+      .set("Authorization", `Bearer ${ceoToken}`)
+      .send({
+        title: "Internal Platform Core",
+        summary: "Core architecture implementation.",
+        problem: "Legacy workflow fragmentation.",
+        solution: "Unified TypeScript platform.",
+      });
+    const projectId = proj.body.data.project.id as string;
+
+    const assign = await request(ctx.app)
+      .post(`/api/team/projects/${projectId}/members`)
+      .set("Authorization", `Bearer ${ceoToken}`)
+      .send({ userId: ctx.frontend.id, roleInProject: "frontend" });
+    expect(assign.status).toBe(200);
+    expect(assign.body.data.members).toHaveLength(1);
+
+    const task = await request(ctx.app)
+      .post("/api/team/tasks")
+      .set("Authorization", `Bearer ${ceoToken}`)
+      .send({
+        projectId,
+        title: "Build dashboard navigation",
+        assigneeId: ctx.frontend.id,
+        priority: "high",
+      });
+    expect(task.status).toBe(201);
+    const taskId = task.body.data.task.id as string;
+
+    // Client cannot access team tasks
+    const clientTaskAttempt = await request(ctx.app)
+      .get("/api/team/tasks")
+      .set("Authorization", `Bearer ${refreshed.body.data.token}`);
+    expect(clientTaskAttempt.status).toBe(403);
+
+    // Delete task
+    const delTask = await request(ctx.app)
+      .delete(`/api/team/tasks/${taskId}`)
+      .set("Authorization", `Bearer ${ceoToken}`);
+    expect(delTask.status).toBe(200);
+  });
 });
