@@ -7,11 +7,16 @@ import { seedDatabaseIfNeeded } from "./seed";
 let dbInstance: DatabaseSync | null = null;
 let initializedPath: string | null = null;
 
+function resolveWorkspaceRoot(): string {
+  const cwd = process.cwd();
+  return path.basename(cwd) === "frontend" ? path.resolve(cwd, "..") : cwd;
+}
+
 export function getDbPath(): string {
   if (process.env.EAGLE_DB_PATH) {
     return process.env.EAGLE_DB_PATH;
   }
-  return path.join(process.cwd(), "data", "eagle-ops.db");
+  return path.join(resolveWorkspaceRoot(), "data", "eagle-ops.db");
 }
 
 export function getDb(): DatabaseSync {

@@ -53,7 +53,9 @@ export function getSessionSecret(): string {
   // Persist a shared server-local secret under data/.session-secret so all
   // Next.js route/page chunks verify the same HMAC signature when EAGLE_SESSION_SECRET
   // is not explicitly configured.
-  const secretDir = path.join(process.cwd(), "data");
+  const cwd = process.cwd();
+  const rootDir = path.basename(cwd) === "frontend" ? path.resolve(cwd, "..") : cwd;
+  const secretDir = path.join(rootDir, "data");
   const secretFile = path.join(secretDir, ".session-secret");
   try {
     if (fs.existsSync(secretFile)) {
