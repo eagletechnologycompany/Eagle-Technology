@@ -18,11 +18,17 @@ All Express backend endpoints (`backend/`) return the standardized envelope:
 - `POST /api/auth/signup` — Public customer registration (`client` role only)
 - `POST /api/auth/signin` — Sign in with email/username & password
 - `POST /api/auth/signout` — Revoke current session (Authenticated)
+- `POST /api/auth/refresh` — Rotate/refresh active session token (Authenticated)
+- `POST /api/auth/forgot-password` — Request password reset token (generic response)
+- `POST /api/auth/reset-password` — Complete password reset using single-use token
+- `POST /api/auth/verify-email` — Verify customer email using token
+- `POST /api/auth/change-password` — Change password while authenticated
 - `GET /api/auth/me` — Current authenticated user & permissions
 
 ## Controlled Internal Accounts (`admin.manage`)
 - `GET /api/team-members` — List all accounts
 - `POST /api/team-members` — Create internal staff account
+- `GET /api/team-members/:id` — Get single team member details
 - `PATCH /api/team-members/:id` — Update role or active status (self-edit blocked)
 - `POST /api/team-members/:id/suspend` — Suspend account & revoke sessions
 - `POST /api/team-members/:id/reactivate` — Reactivate account
@@ -47,7 +53,18 @@ All Express backend endpoints (`backend/`) return the standardized envelope:
 - `POST /api/team/projects/:id/restore` — Restore archived project to draft (`project.archive`)
 - `POST /api/team/projects/:id/publish` — Publish to public portfolio (`project.publish`)
 - `POST /api/team/projects/:id/unpublish` — Remove from public portfolio (`project.publish`)
+- `POST /api/team/projects/:id/members` — Assign team member to project (`project.edit`)
+- `DELETE /api/team/projects/:id/members/:userId` — Remove team member from project (`project.edit`)
 
-## Public Portfolio
+## Tasks
+- `GET /api/team/tasks` — List tasks with optional filters (`task.view`)
+- `POST /api/team/tasks` — Create task (`task.create`)
+- `GET /api/team/tasks/:id` — Get task details (`task.view`)
+- `PATCH /api/team/tasks/:id` — Update task (`task.edit`)
+- `DELETE /api/team/tasks/:id` — Soft-delete task (`task.delete`)
+
+## Public Portfolio & Insights
 - `GET /api/public/projects` — List published, non-deleted, non-archived projects
 - `GET /api/public/projects/:slug` — Get single published project by slug
+- `GET /api/public/insights` — List published insights
+- `GET /api/public/insights/:slug` — Get single published insight by slug

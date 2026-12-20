@@ -1,12 +1,13 @@
 # Eagle Technology — Platform Architecture
 
-**Branch:** `feat/eagle-production-team-platform`
+**Branch:** `feat/eagle-frontend-backend-separation`
 
 ---
 
-## 1. Dual-Runtime Overview
-- **Frontend & SSR (`src/`):** Next.js 16.4.6 (App Router, React 19.3.0, TypeScript) serving public pages (`src/app/(public)/`), Customer Portal (`src/app/portal/`), Team Operations Dashboard (`src/app/dashboard/`), Administrator Governance (`src/app/admin/`), and Next.js API Route Handlers (`src/app/api/`).
-- **Standalone Express Backend (`backend/src/`):** Modular TypeScript Express 5 API following `Routes -> Controllers -> Services -> Repositories -> Database` with Zod validation, Helmet, CORS, rate limiting, and OpenAPI contract at `/api/openapi.json`.
+## 1. Dual-Application Monorepo (`frontend/` + `backend/`)
+- **Frontend (`frontend/`):** Next.js 16.4.6 (App Router, React 19.3.0, TypeScript) serving public pages (`frontend/src/app/(public)/`), Customer Portal (`frontend/src/app/portal/`), Team Operations Dashboard (`frontend/src/app/dashboard/`), and Administrator Governance (`frontend/src/app/admin/`).
+- **Standalone Express Backend (`backend/`):** Modular TypeScript Express 5 API following `Routes -> Controllers -> Services -> Repositories -> Database` with Zod validation, Helmet, CORS, rate limiting, and OpenAPI contract at `/api/openapi.json`.
+- **Root Workspace (`package.json`):** Coordinates `frontend` and `backend` npm workspaces (`npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, `npm run ci`).
 
 ## 2. Account & RBAC Architecture
 - **Customer Accounts (`client`):** Self-register at `/signup` or `POST /api/auth/signup`. Scoped strictly to `/portal/*` and `/api/portal/*`. Blocked from `/dashboard/*` and `/admin/*`.

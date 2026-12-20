@@ -168,4 +168,42 @@ export class UserRepository {
       .run(new Date().toISOString());
     return Number(res.changes ?? 0);
   }
+
+  createAuthToken(input: {
+    userId: string;
+    tokenType: "password_reset" | "email_verification";
+    tokenHash: string;
+    expiresAt: string;
+  }): void {
+    const id = generateId("tok");
+    this.db
+      .prepare(
+        `INSERT INTO auth_tokens (id, user_id, token_type, token_hash, expires_at, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)`
+      )
+      .run(
+        id,
+        input.userId,
+        input.tokenType,
+        input.tokenHash,
+        input.expiresAt,
+        new Date().toISOString()
+      );
+  }
+
+  consumeAuthToken(
+    tokenType: "password_reset" | "email_verification",
+    tokenHash: string
+  ): { userId: string } | null {
+    const now = new Date().toISOString();
+    const row = this.db
+      .prepare(
+        `SELECT id, user_id FROM auth_tokens
+         WHERE token_type = ? AND token_hash = ? AND used_at IS NULL AND expires_at > ?`
+      )
+      .get(tokenType, tokenHash, now) as { id: string; user_id: string } | undefined;
+    if (!row) return null;
+    this.db.prepare("UPDATE auth_tokens SET used_at = ? WHERE id = ?").run(now, row.id);
+    return { userId: row.user_id };
+  }
 }

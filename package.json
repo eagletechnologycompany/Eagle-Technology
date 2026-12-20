@@ -1,37 +1,23 @@
 {
-  "name": "eagle-technology-website",
-  "version": "0.1.0",
+  "name": "eagle-technology-platform",
+  "version": "1.0.0",
   "private": true,
-  "description": "Official website for Eagle Technology — See Further. Build Smarter.",
+  "description": "Eagle Technology — Monorepo coordinating separated Next.js frontend and Express TypeScript backend.",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run --fileParallelism=false",
-    "test:watch": "vitest"
-  },
-  "dependencies": {
-    "framer-motion": "^12.23.0",
-    "lucide-react": "^1.72.0",
-    "next": "16.4.6",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
-  },
-  "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@testing-library/jest-dom": "^6.6.3",
-    "@testing-library/react": "^16.3.0",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "@vitejs/plugin-react": "^4.5.2",
-    "eslint": "^9",
-    "eslint-config-next": "16.4.6",
-    "jsdom": "^26.1.0",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5",
-    "vitest": "^3.2.4"
+    "dev": "npm --workspace=frontend run dev",
+    "dev:frontend": "npm --workspace=frontend run dev",
+    "dev:backend": "npm --workspace=backend run dev",
+    "start": "npm --workspace=frontend run start",
+    "start:frontend": "npm --workspace=frontend run start",
+    "start:backend": "npm --workspace=backend run start",
+    "typecheck": "npm --workspace=frontend run typecheck && npm --workspace=backend run typecheck",
+    "lint": "npm --workspace=frontend run lint && npm --workspace=backend run lint",
+    "test": "npm --workspace=frontend run test && npm --workspace=backend run test",
+    "build": "npm --workspace=frontend run build && npm --workspace=backend run build",
+    "ci": "npm run typecheck && npm run lint && npm run test && npm run build"
   }
 }

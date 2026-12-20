@@ -7,8 +7,8 @@ on:
     branches: [main, dev]
 
 jobs:
-  frontend-and-app:
-    name: Next.js App Validation
+  frontend:
+    name: Frontend Validation (frontend/)
     runs-on: ubuntu-latest
 
     steps:
@@ -21,23 +21,23 @@ jobs:
           node-version: "22"
           cache: "npm"
 
-      - name: Install dependencies
+      - name: Install workspace dependencies
         run: npm ci
 
-      - name: Typecheck
-        run: npm run typecheck
+      - name: Frontend typecheck
+        run: npm --workspace=frontend run typecheck
 
-      - name: Lint
-        run: npm run lint
+      - name: Frontend lint
+        run: npm --workspace=frontend run lint
 
-      - name: Run unit & integration tests
-        run: npm test
+      - name: Frontend unit & integration tests
+        run: npm --workspace=frontend run test
 
-      - name: Build production app
-        run: npm run build
+      - name: Frontend production build (offline fonts)
+        run: npm --workspace=frontend run build
 
-  express-backend:
-    name: Express Backend Validation
+  backend:
+    name: Backend Validation (backend/)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -51,9 +51,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: "npm"
+          cache-dependency-path: backend/package-lock.json
 
       - name: Install backend dependencies
-        run: npm install
+        run: npm ci
 
       - name: Backend typecheck
         run: npm run typecheck
@@ -61,5 +63,5 @@ jobs:
       - name: Backend API & RBAC tests
         run: npm test
 
-      - name: Build Express backend
+      - name: Backend build
         run: npm run build

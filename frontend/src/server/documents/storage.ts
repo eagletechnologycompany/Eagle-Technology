@@ -42,7 +42,9 @@ export const ALLOWED_MIME_TYPES = new Set([
 
 export function getPrivateStorageDir(): string {
   const configured = process.env.EAGLE_STORAGE_DIR;
-  const dir = configured || path.join(process.cwd(), "storage", "documents");
+  const cwd = process.cwd();
+  const rootDir = path.basename(cwd) === "frontend" ? path.resolve(cwd, "..") : cwd;
+  const dir = configured || path.join(rootDir, "storage", "documents");
   fs.mkdirSync(dir, { recursive: true });
   return dir;
 }

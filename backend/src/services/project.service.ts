@@ -147,4 +147,47 @@ export class ProjectService {
     }
     return ok;
   }
+
+  assignMember(
+    projectId: string,
+    userId: string,
+    roleInProject: string,
+    actorUserId: string,
+    actorRole: string
+  ) {
+    const project = this.projects.findById(projectId);
+    if (!project) return null;
+    this.projects.assignMember(projectId, userId, roleInProject);
+    this.audit.log({
+      actorUserId,
+      actorRole,
+      action: "project.member_assigned",
+      targetType: "project",
+      targetId: projectId,
+      status: "success",
+      details: { userId, roleInProject },
+    });
+    return this.projects.listMembers(projectId);
+  }
+
+  removeMember(
+    projectId: string,
+    userId: string,
+    actorUserId: string,
+    actorRole: string
+  ) {
+    const ok = this.projects.removeMember(projectId, userId);
+    if (ok) {
+      this.audit.log({
+        actorUserId,
+        actorRole,
+        action: "project.member_removed",
+        targetType: "project",
+        targetId: projectId,
+        status: "success",
+        details: { userId },
+      });
+    }
+    return ok;
+  }
 }

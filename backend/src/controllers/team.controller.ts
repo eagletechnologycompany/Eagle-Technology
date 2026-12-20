@@ -16,6 +16,15 @@ export class TeamController {
     return sendSuccess(res, { members: this.teamService.listUsers() });
   };
 
+  getMember = (req: Request, res: Response) => {
+    const id = String(req.params.id);
+    const member = this.teamService.listUsers().find((u) => u.id === id);
+    if (!member) {
+      return sendError(res, 404, "NOT_FOUND", "Team member not found.");
+    }
+    return sendSuccess(res, { member });
+  };
+
   createMember = (req: Request, res: Response) => {
     const parsed = createTeamMemberSchema.safeParse(req.body);
     if (!parsed.success) {
